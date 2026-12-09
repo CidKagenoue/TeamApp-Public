@@ -1,0 +1,37 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+    <Dialog id="hrChangesDialog" title="{i18n>hrAbsences.changeHistory}" contentWidth="36rem"
+        stretch="{device>/system/phone}" busy="{hrDetails>/saving}">
+        <VBox id="hrChangesContent" class="sapUiSmallMargin">
+            <Title id="hrChangesEmployee" level="H2"
+                text="{parts: ['hrDetails>/employee/firstName', 'hrDetails>/employee/lastName', 'hrDetails>/employee/userId'], formatter: '.formatName'}" />
+            <VBox id="hrReasonBox" visible="{hrDetails>/rejected}" class="sapUiSmallMarginTop sapUiSmallMarginBottom">
+                <Label id="hrReasonLabel" text="{i18n>hrAbsences.rejectionReason}" labelFor="hrRejectionReason" />
+                <TextArea id="hrRejectionReason" width="100%" value="{hrDetails>/reason}" maxLength="500" rows="2"
+                    valueLiveUpdate="true" />
+                <Text id="hrRejectionVisibility" text="{i18n>hrAbsences.reasonVisibility}" />
+                <Button id="saveHrReason" class="sapUiTinyMarginTop" text="{i18n>hrAbsences.saveReason}" press=".onRecordReason"
+                    enabled="{= !!%{hrDetails>/reason} &amp;&amp; !%{hrDetails>/loading} }" />
+            </VBox>
+            <MessageStrip id="hrChangesError" text="{i18n>hrAbsences.historyLoadError}" visible="{hrDetails>/error}" type="Error" showIcon="true">
+                <link><Link id="retryChanges" text="{i18n>common.tryAgain}" press=".onReloadChanges" /></link>
+            </MessageStrip>
+            <List id="hrChangesList" items="{hrDetails>/entries}" busy="{hrDetails>/loading}"
+                visible="{= !%{hrDetails>/error} }" noDataText="{i18n>hrAbsences.noChanges}">
+                <CustomListItem id="hrChange">
+                    <VBox id="hrChangeContent" class="sapUiSmallMargin">
+                        <Title id="hrChangeTitle" text="{hrDetails>title}" level="H3" />
+                        <Text id="hrChangeByline" text="{hrDetails>byline}" />
+                        <VBox id="hrChangedFields" items="{hrDetails>fields}">
+                            <VBox id="hrChangedField" class="sapUiTinyMarginTop">
+                                <Label id="hrChangedLabel" text="{hrDetails>label}" design="Bold" />
+                                <Text id="hrPreviousValue" text="{hrDetails>previous}" />
+                                <Text id="hrCurrentValue" text="{hrDetails>current}" />
+                            </VBox>
+                        </VBox>
+                    </VBox>
+                </CustomListItem>
+            </List>
+        </VBox>
+        <endButton><Button id="hrChangesClose" text="{i18n>myAbsences.close}" press=".onCloseChanges" /></endButton>
+    </Dialog>
+</core:FragmentDefinition>

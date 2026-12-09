@@ -1,0 +1,94 @@
+_schema-version: 3.3.0
+ID: Team_App
+version: 1.0.0
+description: "A simple CAP project."
+parameters:
+  enable-parallel-deployments: true
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production
+modules:
+  - name: Team_App-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      instances: 1
+      buildpack: nodejs_buildpack
+      stack: cflinuxfs5
+    build-parameters:
+      builder: npm-ci
+    provides:
+      - name: srv-api # required by consumers of CAP services (e.g. approuter)
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: Team_App-auth
+      - name: Team_App-db
+
+  - name: Team_App
+    type: approuter.nodejs
+    path: .deploy/app-router
+    parameters:
+      disk-quota: 256M
+      memory: 256M
+      stack: cflinuxfs5
+    properties:
+      SESSION_TIMEOUT: 1440
+      USE_JSESSIONID_COOKIE_SUFFIX: "1"
+    build-parameters:
+      builder: custom
+      commands:
+        - npm ci --prefix ../../app/teamapp
+        - sh -c "cd ../../app/teamapp && npx ui5 build --all --clean-dest"
+        - mkdir -p teamapp
+        - cp -r ../../app/teamapp/dist/. teamapp/
+    requires:
+      - name: srv-api
+        group: destinations
+        properties:
+          name: srv-api # must be used in xs-app.json as well
+          url: ~{srv-url}
+          forwardAuthToken: true
+      - name: Team_App-auth
+    provides:
+      - name: app-api
+        properties:
+          app-protocol: ${protocol}
+          app-uri: ${default-uri}
+
+  - name: Team_App-db-deployer
+    type: hdb
+    path: gen/db
+    parameters:
+      buildpack: nodejs_buildpack
+      stack: cflinuxfs5
+    requires:
+      - name: Team_App-db
+
+resources:
+  - name: Team_App-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: Team_App-${org}
+        tenant-mode: dedicated
+        oauth2-configuration:
+          token-validity: 86400
+          credential-types:
+            - "binding-secret"
+            - "x509"
+          redirect-uris:
+            - https://*~{app-api/app-uri}/**
+    requires:
+      - name: app-api
+  - name: Team_App-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared

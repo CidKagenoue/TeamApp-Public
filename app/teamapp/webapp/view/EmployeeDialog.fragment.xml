@@ -1,0 +1,39 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.ui.layout.form">
+
+    <Dialog id="empDialog" title="{i18n>empNewTitle}" contentWidth="28rem">
+        <content>
+            <f:SimpleForm id="empForm" editable="true" layout="ResponsiveGridLayout">
+                <Label id="empFirstNameLabel" text="{i18n>empFirstName}" required="true" labelFor="empFirstNameInput" />
+                <Input id="empFirstNameInput" value="{new>/firstName}" />
+
+                <Label id="empLastNameLabel" text="{i18n>empLastName}" required="true" labelFor="empLastNameInput" />
+                <Input id="empLastNameInput" value="{new>/lastName}" />
+
+                <Label id="empEmailLabel" text="{i18n>empEmail}" required="true" labelFor="empEmailInput" />
+                <Input id="empEmailInput" type="Email" value="{new>/email}" />
+
+                <Label id="empNewRoleLabel" text="{i18n>empRole}" required="true" labelFor="empNewRoleSelect" />
+                <Select id="empNewRoleSelect" selectedKey="{new>/roleKey}" items="{emp>/rowRoles}">
+                    <core:Item id="empNewRoleItem" key="{emp>key}" text="{emp>text}" />
+                </Select>
+
+                <Label id="empNewDepartmentLabel" text="{i18n>empDepartment}" labelFor="empNewDepartmentSelect" />
+                <Select id="empNewDepartmentSelect" selectedKey="{new>/departmentKey}" items="{emp>/rowDepartments}">
+                    <core:Item id="empNewDepartmentItem" key="{emp>key}" text="{emp>text}" />
+                </Select>
+
+                <Label id="empNewLocationLabel" text="{i18n>empBaseLocation}" labelFor="empNewLocationInput" />
+                <Input id="empNewLocationInput" value="{new>/location}" />
+            </f:SimpleForm>
+        </content>
+        <beginButton>
+            <Button id="empDialogCreate" text="{i18n>empCreate}" type="Emphasized" press=".onCreateEmployee" />
+        </beginButton>
+        <endButton>
+            <Button id="empDialogCancel" text="{i18n>cancel}" press=".onCancelDialog" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

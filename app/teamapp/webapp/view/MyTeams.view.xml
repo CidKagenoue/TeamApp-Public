@@ -1,0 +1,80 @@
+<mvc:View
+    controllerName="teamapp.teamapp.controller.MyTeams"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <Page id="myTeamsPage" title="{i18n>myTeamsTitle}">
+        <content>
+            <MessageStrip id="myTeamsErrorStrip"
+                class="sapUiSmallMargin"
+                type="Error"
+                showIcon="true"
+                text="{i18n>loadTeamsFailed}"
+                visible="{loadState>/error}">
+                <link>
+                    <Link id="myTeamsRetryLink" text="{i18n>common.tryAgain}" press=".onRetry" />
+                </link>
+            </MessageStrip>
+            <IllustratedMessage id="myTeamsEmpty"
+                illustrationType="sapIllus-NoEntries"
+                title="{i18n>myTeams.emptyTitle}"
+                description="{i18n>myTeams.emptyDescription}"
+                visible="{= ${loadState>/loaded} &amp;&amp; ${view>/all} === 0 }">
+                <additionalContent>
+                    <Button id="myTeamsEmptyCreateButton"
+                        text="{i18n>createTeam}"
+                        icon="sap-icon://add"
+                        type="Emphasized"
+                        press=".onCreateTeam" />
+                </additionalContent>
+            </IllustratedMessage>
+            <IconTabBar id="teamsTabs" selectedKey="active" expandable="false" select=".onTabSelect"
+                visible="{= !${loadState>/error} &amp;&amp; !(${loadState>/loaded} &amp;&amp; ${view>/all} === 0) }">
+                <items>
+                    <IconTabFilter id="tabActive" key="active" text="{i18n>tabActive}" count="{view>/active}" />
+                    <IconTabFilter id="tabEnded" key="ended" text="{i18n>tabEnded}" count="{view>/ended}" />
+                    <IconTabFilter id="tabAll" key="all" text="{i18n>tabAll}" count="{view>/all}" />
+                </items>
+                <content>
+                    <Table
+                        id="teamsTable"
+                        busy="{loadState>/loading}"
+                        noDataText="{i18n>noTeams}"
+                        items="{teams>/}">
+                        <columns>
+                            <Column id="colName"><Text id="colNameText" text="{i18n>teamName}" /></Column>
+                            <Column id="colMembers" hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text id="colMembersText" text="{i18n>teamMembers}" /></Column>
+                            <Column id="colEnd" minScreenWidth="Desktop" demandPopin="true"><Text id="colEndText" text="{i18n>teamPeriod}" /></Column>
+                            <Column id="colStatus"><Text id="colStatusText" text="{i18n>teamStatus}" /></Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem id="teamRow" type="Navigation" press=".onTeamPress">
+                                <cells>
+                                    <ObjectIdentifier id="teamRowName" title="{teams>name}" />
+                                    <Text id="teamRowMembers" text="{path: 'teams>assignments', formatter: '.formatMemberCount'}" />
+                                    <Text id="teamRowEnd" text="{teams>endDate}" />
+                                    <ObjectStatus
+                                        id="teamRowStatus"
+                                        text="{path: 'teams>status', formatter: '.formatStatusText'}"
+                                        state="{path: 'teams>status', formatter: '.formatStatusState'}"
+                                        icon="{path: 'teams>status', formatter: '.formatStatusIcon'}" />
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </content>
+            </IconTabBar>
+        </content>
+        <footer>
+            <OverflowToolbar id="myTeamsFooter">
+                <ToolbarSpacer id="myTeamsSpacer" />
+                <Button
+                    id="createTeamButton"
+                    text="{i18n>createTeam}"
+                    icon="sap-icon://add"
+                    type="Emphasized"
+                    press=".onCreateTeam" />
+            </OverflowToolbar>
+        </footer>
+    </Page>
+</mvc:View>

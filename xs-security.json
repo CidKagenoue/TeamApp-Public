@@ -1,0 +1,55 @@
+{
+  "xsappname": "teamapp",
+  "tenant-mode": "dedicated",
+  "oauth2-configuration": {
+    "token-validity": 86400
+  },
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Employee",
+      "description": "Employee access"
+    },
+    {
+      "name": "$XSAPPNAME.HR",
+      "description": "HR access"
+    },
+    {
+      "name": "$XSAPPNAME.LeadEmployee",
+      "description": "Lead employee access"
+    },
+    {
+      "name": "$XSAPPNAME.Admin",
+      "description": "Administrator access"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "Employee",
+      "description": "Employee access",
+      "scope-references": [
+        "$XSAPPNAME.Employee"
+      ]
+    },
+    {
+      "name": "HR",
+      "description": "HR access",
+      "scope-references": [
+        "$XSAPPNAME.HR"
+      ]
+    },
+    {
+      "name": "LeadEmployee",
+      "description": "Lead employee access",
+      "scope-references": [
+        "$XSAPPNAME.LeadEmployee"
+      ]
+    },
+    {
+      "name": "Admin",
+      "description": "Administrator access",
+      "scope-references": [
+        "$XSAPPNAME.Admin"
+      ]
+    }
+  ]
+}

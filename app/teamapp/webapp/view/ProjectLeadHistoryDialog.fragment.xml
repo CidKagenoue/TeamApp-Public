@@ -1,0 +1,13 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+    <!-- Historiek van de project lead: naam, periode en geboekte uren (of dagen bij Time & Material) binnen die periode.
+         Volgorde: huidige lead, geplande lead, vroegere leads (nieuwste eerst). -->
+    <Dialog id="projectLeadHistoryDialog" title="{i18n>projectLeadHistoryTitle}" contentWidth="30rem" stretchOnPhone="true">
+        <List id="projectLeadHistoryList" items="{pr>/leadHistoryRows}" noDataText="{i18n>projectLeadNone}">
+            <StandardListItem id="projectLeadHistoryItem" title="{pr>employeeName}" description="{pr>periodText}"
+                info="{pr>amountText}" />
+        </List>
+        <endButton>
+            <Button id="projectLeadHistoryClose" text="{i18n>projectClose}" press=".onCloseLeadHistory" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

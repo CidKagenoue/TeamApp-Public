@@ -1,0 +1,90 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Dialog id="manageMemberDialog" title="{i18n>addMember}" contentWidth="36rem">
+        <content>
+            <VBox id="memberFormBox" class="sapUiSmallMargin">
+                <Label id="memberEmployeeLabel" text="{i18n>assignmentEmployee}" required="true" labelFor="memberEmployeeSelect" />
+                <!-- Doorzoekbaar op naam; enkel actieve medewerkers (D19) -->
+                <ComboBox id="memberEmployeeSelect"
+                    width="100%"
+                    placeholder="{i18n>memberEmployeeSearch}"
+                    selectedKey="{memberForm>/employeeId}"
+                    selectionChange=".onPreviewInputChange"
+                    change=".onPreviewInputChange"
+                    items="{employees>/}">
+                    <core:Item id="memberEmployeeItem" key="{employees>ID}" text="{employees>name}" />
+                </ComboBox>
+
+                <Label id="memberStartLabel" text="{i18n>teamStartDate}" required="true" labelFor="memberStartInput" class="sapUiSmallMarginTop" />
+                <DatePicker id="memberStartInput" value="{memberForm>/startDate}" valueFormat="yyyy-MM-dd" displayFormat="medium" change=".onPreviewInputChange" />
+
+                <Label id="memberEndLabel" text="{i18n>teamEndDate}" required="true" labelFor="memberEndInput" class="sapUiSmallMarginTop" />
+                <DatePicker id="memberEndInput" value="{memberForm>/endDate}" valueFormat="yyyy-MM-dd" displayFormat="medium" change=".onPreviewInputChange" />
+
+                <Label id="memberDaysLabel" text="{i18n>assignmentDays}" required="true" class="sapUiSmallMarginTop" />
+                <HBox id="memberDaysBox" wrap="Wrap">
+                    <CheckBox id="memberMon" text="{i18n>dayMon}" selected="{memberForm>/mon}" select=".onPreviewInputChange" />
+                    <CheckBox id="memberTue" text="{i18n>dayTue}" selected="{memberForm>/tue}" select=".onPreviewInputChange" />
+                    <CheckBox id="memberWed" text="{i18n>dayWed}" selected="{memberForm>/wed}" select=".onPreviewInputChange" />
+                    <CheckBox id="memberThu" text="{i18n>dayThu}" selected="{memberForm>/thu}" select=".onPreviewInputChange" />
+                    <CheckBox id="memberFri" text="{i18n>dayFri}" selected="{memberForm>/fri}" select=".onPreviewInputChange" />
+                </HBox>
+
+                <BusyIndicator id="memberPreviewBusy" visible="{= !!${preview>/loading} }" class="sapUiSmallMarginTop" />
+
+                <MessageStrip id="memberPreviewError"
+                    visible="{= !!${preview>/error} }"
+                    type="Error"
+                    showIcon="true"
+                    text="{i18n>availabilityCheckFailed}"
+                    class="sapUiSmallMarginTop" />
+
+                <MessageStrip id="memberPreviewWarning"
+                    visible="{= !!${preview>/hasConflicts} }"
+                    type="Warning"
+                    showIcon="true"
+                    text="{path: 'preview>/conflicts', formatter: '.formatConflictText'}"
+                    class="sapUiSmallMarginTop" />
+
+                <Table id="memberPreviewTable"
+                    visible="{= !!${preview>/hasItems} }"
+                    headerText="{i18n>availabilityPreview}"
+                    items="{preview>/items}"
+                    growing="true"
+                    growingThreshold="10"
+                    class="sapUiSmallMarginTop">
+                    <columns>
+                        <Column id="memberPvColDate"><Text id="memberPvColDateText" text="{i18n>previewDate}" /></Column>
+                        <Column id="memberPvColAm"><Text id="memberPvColAmText" text="{i18n>previewMorning}" /></Column>
+                        <Column id="memberPvColPm"><Text id="memberPvColPmText" text="{i18n>previewAfternoon}" /></Column>
+                        <Column id="memberPvColOther" minScreenWidth="Tablet" demandPopin="true"><Text id="memberPvColOtherText" text="{i18n>previewOtherProjects}" /></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem id="memberPvRow">
+                            <cells>
+                                <Text id="memberPvDate" text="{parts: ['preview>weekday', 'preview>date'], formatter: '.formatPreviewDay'}" />
+                                <ObjectStatus id="memberPvAm"
+                                    text="{path: 'preview>am', formatter: '.formatAvailText'}"
+                                    state="{path: 'preview>am', formatter: '.formatAvailState'}"
+                                    icon="{path: 'preview>am', formatter: '.formatAvailIcon'}" />
+                                <ObjectStatus id="memberPvPm"
+                                    text="{path: 'preview>pm', formatter: '.formatAvailText'}"
+                                    state="{path: 'preview>pm', formatter: '.formatAvailState'}"
+                                    icon="{path: 'preview>pm', formatter: '.formatAvailIcon'}" />
+                                <Text id="memberPvOther" text="{path: 'preview>overlaps', formatter: '.formatOverlaps'}" />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+        </content>
+        <beginButton>
+            <Button id="saveMemberButton" text="{i18n>save}" type="Emphasized" press=".onSaveMember" />
+        </beginButton>
+        <endButton>
+            <Button id="cancelMemberButton" text="{i18n>cancel}" press=".onCancelMember" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

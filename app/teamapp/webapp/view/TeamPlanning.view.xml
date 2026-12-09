@@ -1,0 +1,247 @@
+<mvc:View controllerName="teamapp.teamapp.controller.TeamPlanning"
+    xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core" xmlns="sap.m">
+    <Page id="teamPlanningPage" busy="{loadState>/loading}"
+        title="{= ${detail>/team/name} ? ${detail>/team/name} + ' · ' + ${i18n>teamPlanningTitle} : ${i18n>teamPlanningTitle} }"
+        showNavButton="true" navButtonPress=".onNavBack">
+        <content>
+            <VBox id="planningWorkspace" class="planningWorkspace">
+                <MessageStrip id="planningLoadErrorStrip" visible="{loadState>/error}" type="Error" showIcon="true"
+                    text="{i18n>teamPlanning.loadError}">
+                    <link><Link id="planningRetryLink" text="{i18n>common.tryAgain}" press=".onRetry" /></link>
+                </MessageStrip>
+                <MessageStrip id="planningNotFoundStrip" visible="{= !!${detail>/notFound} }" type="Error" showIcon="true"
+                    text="{i18n>teamNotFound}" />
+
+                <VBox id="occupancyBox" visible="{occ>/visible}" class="planningContent">
+                    <OverflowToolbar id="planningWeekToolbar" class="planningWeekToolbar">
+                        <Button id="occPrevButton" icon="sap-icon://navigation-left-arrow" tooltip="{i18n>occPrevWeek}" press=".onPrevWeek" />
+                        <Title id="occWeekLabel" level="H2" text="{path: 'occ>/weekStart', formatter: '.formatWeekLabel'}" />
+                        <Button id="occNextButton" icon="sap-icon://navigation-right-arrow" tooltip="{i18n>occNextWeek}" press=".onNextWeek" />
+                        <ToolbarSpacer id="planningWeekSpacer" />
+                        <DatePicker id="planningWeekPicker" value="{path: 'occ>/weekStart', mode: 'OneWay'}"
+                            valueFormat="yyyy-MM-dd" displayFormat="medium" width="9rem" tooltip="{i18n>occJumpWeek}"
+                            change=".onJumpWeek" />
+                        <Button id="occTodayButton" text="{i18n>occThisWeek}" press=".onThisWeek" />
+                    </OverflowToolbar>
+                    <VBox id="planningSummary" class="planningSummary"
+                        visible="{= !%{occ>/loading} &amp;&amp; !%{occ>/error} &amp;&amp; !!%{occ>/displayRows/length} }">
+                        <Title id="planningSummaryTitle" level="H3" text="{i18n>occWeekTotals}" />
+                        <HBox id="planningMetrics" wrap="Wrap" class="planningMetrics">
+                            <VBox id="planningPlannedMetric" class="planningMetric">
+                                <Label id="planningPlannedLabel" text="{i18n>occPlannedTotal}" labelFor="planningPlannedValue" />
+                                <ObjectNumber id="planningPlannedValue" number="{occ>/summary/planned}" />
+                            </VBox>
+                            <VBox id="planningAvailableMetric" class="planningMetric">
+                                <Label id="planningAvailableLabel" text="{i18n>availAVAILABLE}" labelFor="planningAvailableValue" />
+                                <ObjectNumber id="planningAvailableValue" number="{occ>/summary/available}" state="Success" />
+                            </VBox>
+                            <VBox id="planningPendingMetric" class="planningMetric">
+                                <Label id="planningPendingLabel" text="{i18n>availPENDING}" labelFor="planningPendingValue" />
+                                <ObjectNumber id="planningPendingValue" number="{occ>/summary/pending}" state="Warning" />
+                            </VBox>
+                            <VBox id="planningUnavailableMetric" class="planningMetric">
+                                <Label id="planningUnavailableLabel" text="{i18n>availUNAVAILABLE}" labelFor="planningUnavailableValue" />
+                                <ObjectNumber id="planningUnavailableValue" number="{occ>/summary/unavailable}" state="Error" />
+                            </VBox>
+                        </HBox>
+                    </VBox>
+                    <HBox id="planningSearchToolbar" alignItems="Center" justifyContent="SpaceBetween" class="planningSearch">
+                        <SearchField id="employeeSearch" width="100%" placeholder="{i18n>occSearchByRole}"
+                            liveChange=".onEmployeeSearch" search=".onEmployeeSearch" class="planningSearchField">
+                            <layoutData><FlexItemData id="planningSearchLayout" growFactor="1" baseSize="0%" /></layoutData>
+                        </SearchField>
+                        <ToggleButton id="planningFilterToggle" icon="sap-icon://filter" text="{i18n>occFilters}"
+                            pressed="{filters>/expanded}" />
+                    </HBox>
+                    <HBox id="occupancyFilters" wrap="Wrap" class="planningFilters" visible="{filters>/expanded}">
+                        <VBox id="availabilityFilterBox">
+                            <Label id="availabilityFilterLabel" text="{i18n>occAvailabilityFilter}" labelFor="availabilityFilter" />
+                            <Select id="availabilityFilter" width="12rem" selectedKey="{filters>/availability}" change=".onOccupancyFilterChange">
+                                <core:Item id="availabilityAll" key="" text="{i18n>occAllAvailability}" />
+                                <core:Item id="availabilityAvailable" key="AVAILABLE" text="{i18n>availAVAILABLE}" />
+                                <core:Item id="availabilityPending" key="PENDING" text="{i18n>availPENDING}" />
+                                <core:Item id="availabilityUnavailable" key="UNAVAILABLE" text="{i18n>availUNAVAILABLE}" />
+                            </Select>
+                        </VBox>
+                        <VBox id="locationFilterBox">
+                            <Label id="locationFilterLabel" text="{i18n>occLocationFilter}" labelFor="locationFilter" />
+                            <Select id="locationFilter" width="12rem" selectedKey="{filters>/location}" change=".onOccupancyFilterChange" items="{filters>/locations}">
+                                <core:Item id="locationFilterItem" key="{filters>key}" text="{filters>text}" />
+                            </Select>
+                        </VBox>
+                        <VBox id="departmentFilterBox">
+                            <Label id="departmentFilterLabel" text="{i18n>occDepartmentFilter}" labelFor="departmentFilter" />
+                            <Select id="departmentFilter" width="12rem" selectedKey="{filters>/department}" change=".onOccupancyFilterChange" items="{filters>/departments}">
+                                <core:Item id="departmentFilterItem" key="{filters>key}" text="{filters>text}" />
+                            </Select>
+                        </VBox>
+                    </HBox>
+                    <VBox id="planningDayPicker" visible="{occ>/compact}">
+                        <Label id="planningDayPickerLabel" text="{i18n>occDay}" labelFor="planningDaySelect" />
+                        <Select id="planningDaySelect" width="100%" selectedKey="{occ>/activeDay}" items="{occ>/days}">
+                            <core:Item id="planningDaySelectItem" key="{occ>key}" text="{occ>label}" />
+                        </Select>
+                    </VBox>
+                    <MessageStrip id="occupancyErrorStrip" visible="{= !!${occ>/error} }" type="Error" showIcon="true"
+                        text="{i18n>occupancyLoadFailed}">
+                        <link><Link id="occupancyRetryLink" text="{i18n>common.tryAgain}" press=".onRetryOccupancy" /></link>
+                    </MessageStrip>
+
+                    <Table id="occupancyTable" busy="{occ>/loading}" visible="{= !${occ>/error} }"
+                        noDataText="{= %{occ>/hasFilters} ? %{i18n>occNoMatchingStaff} : %{i18n>occupancyEmpty} }" growing="true" growingThreshold="15"
+                        items="{occ>/displayRows}" class="planningTable">
+                        <columns>
+                            <Column id="planEmployeeColumn" width="{= ${occ>/compact} ? '55%' : '25%' }">
+                                <Text id="planEmployeeLabel" text="{i18n>occEmployee}" />
+                            </Column>
+                            <Column id="planDayColumn0" visible="{= !${occ>/compact} || ${occ>/activeDay} === '0' }">
+                                <Text id="planDayLabel0" text="{occ>/days/0/label}" />
+                            </Column>
+                            <Column id="planDayColumn1" visible="{= !${occ>/compact} || ${occ>/activeDay} === '1' }">
+                                <Text id="planDayLabel1" text="{occ>/days/1/label}" />
+                            </Column>
+                            <Column id="planDayColumn2" visible="{= !${occ>/compact} || ${occ>/activeDay} === '2' }">
+                                <Text id="planDayLabel2" text="{occ>/days/2/label}" />
+                            </Column>
+                            <Column id="planDayColumn3" visible="{= !${occ>/compact} || ${occ>/activeDay} === '3' }">
+                                <Text id="planDayLabel3" text="{occ>/days/3/label}" />
+                            </Column>
+                            <Column id="planDayColumn4" visible="{= !${occ>/compact} || ${occ>/activeDay} === '4' }">
+                                <Text id="planDayLabel4" text="{occ>/days/4/label}" />
+                            </Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem id="occRow">
+                                <cells>
+                                    <VBox id="planName" class="planningDayCell">
+                                        <ObjectIdentifier id="planEmployeeName" title="{occ>name}" visible="{= ${occ>kind} === 'EMPLOYEE' }" />
+                                        <Text id="planEmployeeRole" text="{occ>roleSummary}" visible="{= !!%{occ>roleSummary} }"
+                                            class="planningRole" />
+                                        <Text id="planEmployeeMeta" text="{parts: ['occ>department', 'occ>location'], formatter: '.formatEmployeeMeta'}"
+                                            visible="{= ${occ>kind} === 'EMPLOYEE' &amp;&amp; (!!${occ>department} || !!${occ>location}) }" class="planningMuted" />
+                                        <Text id="planEmployeeOverlap" text="{occ>weekOverlap}"
+                                            visible="{= !!${occ>weekOverlap} }" class="planningMuted sapUiTinyMarginTop" />
+                                        <Text id="planCapacityTitle" text="{i18n>occCapacityTitle}"
+                                            visible="{= ${occ>kind} === 'CAPACITY' }" class="planningCapacityValue" />
+                                        <Text id="planCapacityUnit" text="{i18n>occCapacityUnit}"
+                                            visible="{= ${occ>kind} === 'CAPACITY' }" class="planningMuted" />
+                                    </VBox>
+                                    <VBox id="planDay0" class="planningDayCell">
+                                        <VBox id="planCap0" visible="{= ${occ>kind} === 'CAPACITY' }">
+                                            <Text id="planCapValue0" text="{occ>days/0/quantity}" class="planningCapacityValue" />
+                                            <Text id="planCapDetail0" text="{occ>days/0/exceptions}" visible="{= !!${occ>days/0/exceptions} }" class="planningMuted" />
+                                        </VBox>
+                                        <VBox id="planStatus0" visible="{= ${occ>kind} === 'EMPLOYEE' }">
+                                            <Text id="planNotScheduled0" text="{i18n>occNotPlanned}" class="planningMuted"
+                                                visible="{= !${occ>days/0/planned} }" />
+                                            <ObjectStatus id="planAm0"
+                                                visible="{= !!${occ>days/0/am} }"
+                                                text="{parts: ['occ>days/0/am', 'occ>days/0/pm'], formatter: '.formatFirstHalf'}"
+                                                state="{path: 'occ>days/0/am', formatter: '.formatAvailState'}" />
+                                            <ObjectStatus id="planPm0"
+                                                visible="{= !!${occ>days/0/pm} &amp;&amp; ${occ>days/0/am} !== ${occ>days/0/pm} }"
+                                                text="{path: 'occ>days/0/pm', formatter: '.formatSecondHalf'}"
+                                                state="{path: 'occ>days/0/pm', formatter: '.formatAvailState'}" />
+                                            <ObjectStatus id="planOverlap0"
+                                                visible="{= !!${occ>days/0/otherTeams/length} }"
+                                                text="{i18n>occOverlapShort}" state="Warning" icon="sap-icon://alert"
+                                                tooltip="{path: 'occ>days/0/otherTeams', formatter: '.formatOverlapText'}" />
+                                        </VBox>
+                                    </VBox>
+                                    <VBox id="planDay1" class="planningDayCell">
+                                        <VBox id="planCap1" visible="{= ${occ>kind} === 'CAPACITY' }">
+                                            <Text id="planCapValue1" text="{occ>days/1/quantity}" class="planningCapacityValue" />
+                                            <Text id="planCapDetail1" text="{occ>days/1/exceptions}" visible="{= !!${occ>days/1/exceptions} }" class="planningMuted" />
+                                        </VBox>
+                                        <VBox id="planStatus1" visible="{= ${occ>kind} === 'EMPLOYEE' }">
+                                            <Text id="planNotScheduled1" text="{i18n>occNotPlanned}" class="planningMuted"
+                                                visible="{= !${occ>days/1/planned} }" />
+                                            <ObjectStatus id="planAm1"
+                                                visible="{= !!${occ>days/1/am} }"
+                                                text="{parts: ['occ>days/1/am', 'occ>days/1/pm'], formatter: '.formatFirstHalf'}"
+                                                state="{path: 'occ>days/1/am', formatter: '.formatAvailState'}" />
+                                            <ObjectStatus id="planPm1"
+                                                visible="{= !!${occ>days/1/pm} &amp;&amp; ${occ>days/1/am} !== ${occ>days/1/pm} }"
+                                                text="{path: 'occ>days/1/pm', formatter: '.formatSecondHalf'}"
+                                                state="{path: 'occ>days/1/pm', formatter: '.formatAvailState'}" />
+                                            <ObjectStatus id="planOverlap1"
+                                                visible="{= !!${occ>days/1/otherTeams/length} }"
+                                                text="{i18n>occOverlapShort}" state="Warning" icon="sap-icon://alert"
+                                                tooltip="{path: 'occ>days/1/otherTeams', formatter: '.formatOverlapText'}" />
+                                        </VBox>
+                                    </VBox>
+                                    <VBox id="planDay2" class="planningDayCell">
+                                        <VBox id="planCap2" visible="{= ${occ>kind} === 'CAPACITY' }">
+                                            <Text id="planCapValue2" text="{occ>days/2/quantity}" class="planningCapacityValue" />
+                                            <Text id="planCapDetail2" text="{occ>days/2/exceptions}" visible="{= !!${occ>days/2/exceptions} }" class="planningMuted" />
+                                        </VBox>
+                                        <VBox id="planStatus2" visible="{= ${occ>kind} === 'EMPLOYEE' }">
+                                            <Text id="planNotScheduled2" text="{i18n>occNotPlanned}" class="planningMuted"
+                                                visible="{= !${occ>days/2/planned} }" />
+                                            <ObjectStatus id="planAm2"
+                                                visible="{= !!${occ>days/2/am} }"
+                                                text="{parts: ['occ>days/2/am', 'occ>days/2/pm'], formatter: '.formatFirstHalf'}"
+                                                state="{path: 'occ>days/2/am', formatter: '.formatAvailState'}" />
+                                            <ObjectStatus id="planPm2"
+                                                visible="{= !!${occ>days/2/pm} &amp;&amp; ${occ>days/2/am} !== ${occ>days/2/pm} }"
+                                                text="{path: 'occ>days/2/pm', formatter: '.formatSecondHalf'}"
+                                                state="{path: 'occ>days/2/pm', formatter: '.formatAvailState'}" />
+                                            <ObjectStatus id="planOverlap2"
+                                                visible="{= !!${occ>days/2/otherTeams/length} }"
+                                                text="{i18n>occOverlapShort}" state="Warning" icon="sap-icon://alert"
+                                                tooltip="{path: 'occ>days/2/otherTeams', formatter: '.formatOverlapText'}" />
+                                        </VBox>
+                                    </VBox>
+                                    <VBox id="planDay3" class="planningDayCell">
+                                        <VBox id="planCap3" visible="{= ${occ>kind} === 'CAPACITY' }">
+                                            <Text id="planCapValue3" text="{occ>days/3/quantity}" class="planningCapacityValue" />
+                                            <Text id="planCapDetail3" text="{occ>days/3/exceptions}" visible="{= !!${occ>days/3/exceptions} }" class="planningMuted" />
+                                        </VBox>
+                                        <VBox id="planStatus3" visible="{= ${occ>kind} === 'EMPLOYEE' }">
+                                            <Text id="planNotScheduled3" text="{i18n>occNotPlanned}" class="planningMuted"
+                                                visible="{= !${occ>days/3/planned} }" />
+                                            <ObjectStatus id="planAm3"
+                                                visible="{= !!${occ>days/3/am} }"
+                                                text="{parts: ['occ>days/3/am', 'occ>days/3/pm'], formatter: '.formatFirstHalf'}"
+                                                state="{path: 'occ>days/3/am', formatter: '.formatAvailState'}" />
+                                            <ObjectStatus id="planPm3"
+                                                visible="{= !!${occ>days/3/pm} &amp;&amp; ${occ>days/3/am} !== ${occ>days/3/pm} }"
+                                                text="{path: 'occ>days/3/pm', formatter: '.formatSecondHalf'}"
+                                                state="{path: 'occ>days/3/pm', formatter: '.formatAvailState'}" />
+                                            <ObjectStatus id="planOverlap3"
+                                                visible="{= !!${occ>days/3/otherTeams/length} }"
+                                                text="{i18n>occOverlapShort}" state="Warning" icon="sap-icon://alert"
+                                                tooltip="{path: 'occ>days/3/otherTeams', formatter: '.formatOverlapText'}" />
+                                        </VBox>
+                                    </VBox>
+                                    <VBox id="planDay4" class="planningDayCell">
+                                        <VBox id="planCap4" visible="{= ${occ>kind} === 'CAPACITY' }">
+                                            <Text id="planCapValue4" text="{occ>days/4/quantity}" class="planningCapacityValue" />
+                                            <Text id="planCapDetail4" text="{occ>days/4/exceptions}" visible="{= !!${occ>days/4/exceptions} }" class="planningMuted" />
+                                        </VBox>
+                                        <VBox id="planStatus4" visible="{= ${occ>kind} === 'EMPLOYEE' }">
+                                            <Text id="planNotScheduled4" text="{i18n>occNotPlanned}" class="planningMuted"
+                                                visible="{= !${occ>days/4/planned} }" />
+                                            <ObjectStatus id="planAm4"
+                                                visible="{= !!${occ>days/4/am} }"
+                                                text="{parts: ['occ>days/4/am', 'occ>days/4/pm'], formatter: '.formatFirstHalf'}"
+                                                state="{path: 'occ>days/4/am', formatter: '.formatAvailState'}" />
+                                            <ObjectStatus id="planPm4"
+                                                visible="{= !!${occ>days/4/pm} &amp;&amp; ${occ>days/4/am} !== ${occ>days/4/pm} }"
+                                                text="{path: 'occ>days/4/pm', formatter: '.formatSecondHalf'}"
+                                                state="{path: 'occ>days/4/pm', formatter: '.formatAvailState'}" />
+                                            <ObjectStatus id="planOverlap4"
+                                                visible="{= !!${occ>days/4/otherTeams/length} }"
+                                                text="{i18n>occOverlapShort}" state="Warning" icon="sap-icon://alert"
+                                                tooltip="{path: 'occ>days/4/otherTeams', formatter: '.formatOverlapText'}" />
+                                        </VBox>
+                                    </VBox>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </VBox>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

@@ -1,0 +1,12 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+    <!-- Sorteren van "My absences"; keys = velden in het absences-model (zie SORT_LABELS in de controller) -->
+    <ViewSettingsDialog id="absenceSortDialog" title="{i18n>myAbsences.sortTitle}" confirm=".onConfirmSort">
+        <sortItems>
+            <ViewSettingsItem id="absenceSortType" key="sortType" text="{i18n>myAbsences.colType}" />
+            <ViewSettingsItem id="absenceSortPeriod" key="startDate" text="{i18n>myAbsences.colPeriod}" />
+            <ViewSettingsItem id="absenceSortSubmitted" key="createdAt" text="{i18n>myAbsences.colSubmitted}" />
+            <ViewSettingsItem id="absenceSortStatus" key="sortStatus" text="{i18n>myAbsences.colStatus}" />
+            <ViewSettingsItem id="absenceSortDays" key="sortDays" text="{i18n>myAbsences.colDays}" />
+        </sortItems>
+    </ViewSettingsDialog>
+</core:FragmentDefinition>

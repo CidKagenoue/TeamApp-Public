@@ -1,0 +1,19 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+    <Dialog id="rejectDialog" title="{i18n>hrAbsences.rejectTitle}" contentWidth="28rem" stretchOnPhone="true"
+        busy="{hrDecision>/saving}" initialFocus="rejectReason">
+        <VBox id="rejectForm" class="sapUiSmallMargin">
+            <Text id="rejectSummary" text="{hrDecision>/summary}" class="sapUiSmallMarginBottom" />
+            <Label id="rejectReasonLabel" text="{i18n>hrAbsences.rejectionReason}" labelFor="rejectReason" required="true" />
+            <TextArea id="rejectReason" value="{hrDecision>/reason}" maxLength="500" rows="4" width="100%"
+                required="true" valueState="{hrDecision>/reasonState}"
+                valueStateText="{i18n>hrAbsences.rejectReasonRequired}" liveChange=".onRejectReasonChange" />
+            <Text id="rejectReasonHint" text="{i18n>hrAbsences.reasonVisibility}" class="sapUiTinyMarginTop" />
+        </VBox>
+        <beginButton>
+            <Button id="rejectConfirm" text="{i18n>hrAbsences.reject}" type="Reject" press=".onConfirmReject" />
+        </beginButton>
+        <endButton>
+            <Button id="rejectCancel" text="{i18n>cancel}" press=".onCancelReject" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

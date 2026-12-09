@@ -1,0 +1,1449 @@
+:root {
+    --team-blue: #0a6ed1;
+    --team-ink: #1f2d3d;
+    --team-muted: #60758b;
+    --team-border: #d9e0e6;
+    --team-background: #f5f7f9;
+}
+
+html,
+body,
+#content,
+#container,
+#container-uiarea {
+    height: 100%;
+}
+
+body.sapUiBody {
+    background: var(--team-background);
+    color: var(--team-ink);
+}
+
+.loginPage,
+.loginPage .sapMPageBgStandard {
+    background: var(--team-background);
+}
+
+.loginHeader {
+    height: 3.75rem;
+    padding: 0 1.25rem;
+    background: #ffffff;
+    border-bottom: 1px solid var(--team-border);
+}
+
+.brandMark {
+    min-width: 2rem;
+    height: 2rem;
+}
+
+.brandMark .sapMBtnInner {
+    min-width: 2rem;
+    padding: 0;
+    border-radius: 0.45rem;
+}
+
+.brandTitle {
+    margin-left: 0.55rem;
+    color: var(--team-ink);
+}
+
+.loginHeaderMeta {
+    color: var(--team-muted);
+    font-size: 0.75rem;
+}
+
+.loginContent {
+    min-height: calc(100% - 3.75rem);
+    padding: 2rem;
+    background:
+        linear-gradient(rgba(245, 247, 249, 0.96), rgba(245, 247, 249, 0.96)),
+        repeating-linear-gradient(0deg, transparent, transparent 2.9rem, rgba(217, 224, 230, 0.3) 3rem);
+}
+
+.loginCard {
+    width: 26rem;
+    padding: 2.25rem 2.5rem 2rem;
+    background: #ffffff;
+    border: 1px solid var(--team-border);
+    border-radius: 0.45rem;
+    box-shadow: 0 0.35rem 1.25rem rgba(31, 45, 61, 0.08);
+}
+
+.loginCardTitle {
+    color: var(--team-ink);
+    font-size: 1.6rem;
+}
+
+.loginSubtitle {
+    margin: 0.45rem 0 1.75rem;
+    color: var(--team-muted);
+    font-size: 0.8rem;
+}
+
+.loginLabel {
+    margin: 0.75rem 0 0.35rem;
+    color: var(--team-ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.loginInput {
+    width: 100%;
+}
+
+.loginInput .sapMInputBaseContentWrapper {
+    min-height: 2.45rem;
+    border: 1px solid #8da2b5;
+    border-radius: 0.3rem;
+    box-shadow: none;
+}
+
+.loginInput .sapMInputBaseInner {
+    height: 2.35rem;
+    font-size: 0.8rem;
+}
+
+.loginButton {
+    width: 100%;
+    margin-top: 1.5rem;
+}
+
+.loginButton.sapMBtn {
+    width: 100%;
+}
+
+.loginButton.sapMBtn .sapMBtnInner {
+    display: flex;
+    width: 100%;
+    height: 2.55rem;
+    border-radius: 0.3rem;
+    font-weight: 600;
+    align-items: center;
+    justify-content: center !important;
+    padding: 0;
+}
+
+.loginButton.sapMBtn .sapMBtnContent {
+    flex: 0 0 auto;
+    width: auto;
+    text-align: center;
+}
+
+.forgotLink {
+    margin-top: 1rem;
+    color: var(--team-blue);
+    font-size: 0.75rem;
+}
+
+.loginMessage {
+    width: 100%;
+    margin-top: 1rem;
+}
+
+.dataPage,
+.dataPage .sapMPageBgStandard {
+    background: var(--team-background);
+}
+
+.userMeta {
+    margin-right: 0.75rem;
+    color: var(--team-muted);
+    font-size: 0.75rem;
+}
+
+.dataContent {
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+}
+
+.dataTitle {
+    color: var(--team-ink);
+}
+
+.dataSubtitle {
+    margin: 0.5rem 0 1.5rem;
+    color: var(--team-muted);
+}
+
+.roleMessage {
+    margin-bottom: 1.5rem;
+}
+
+.dataLinks {
+    gap: 1rem;
+}
+
+.dataLinks .sapMLnk {
+    display: block;
+    width: fit-content;
+    padding: 1rem 1.25rem;
+    background: #ffffff;
+    border: 1px solid var(--team-border);
+    border-radius: 0.3rem;
+    box-shadow: 0 0.2rem 0.7rem rgba(31, 45, 61, 0.06);
+}
+
+.teamPlanningTable {
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid var(--team-border);
+    border-radius: 0.45rem;
+    box-shadow: 0 0.2rem 0.7rem rgba(31, 45, 61, 0.06);
+}
+
+.teamPlanningTable .sapMListHdrTBar,
+.teamPlanningTable .sapMTB {
+    min-height: 3rem;
+    padding: 0 1rem;
+    background: #ffffff;
+    border-bottom: 1px solid var(--team-border);
+}
+
+.teamPlanningTable .sapMListTblHeaderCell {
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+    background: #f5f7f9;
+    border-bottom: 1px solid var(--team-border);
+    color: var(--team-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.teamPlanningTable .sapMListTblCell {
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+    vertical-align: middle;
+}
+
+.teamPlanningTable .sapMObjectStatus {
+    white-space: nowrap;
+}
+
+.teamCalendarContent {
+    min-width: 0;
+}
+
+.teamCalendarTable .sapMListTblCell {
+    vertical-align: top;
+}
+
+.teamCalendarTable .sapMVBox {
+    gap: 0.2rem;
+}
+
+.teamCalendarTable .sapMObjectIdentifierTitle {
+    font-weight: 600;
+}
+
+.teamCalendarTable .sapMListTblCell:first-child {
+    max-width: 7rem;
+}
+
+.teamCalendarTable .calendarCapacityRow > .sapMListTblCell {
+    background: #f5f7f9;
+    border-top: 1px solid var(--team-border);
+}
+
+.teamCalendarTable .calendarCapacityRow .sapMObjectIdentifierTitle {
+    color: var(--team-ink);
+}
+
+.capacityTotalLabel {
+    font-weight: 600;
+}
+
+/* ---------- Persoonlijke maandkalender ---------- */
+
+.monthGrid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    min-width: 42rem;
+    overflow: hidden;
+    background: #ffffff;
+    border-top: 1px solid var(--team-border);
+    border-left: 1px solid var(--team-border);
+    border-radius: 0.45rem;
+    box-shadow: 0 0.2rem 0.7rem rgba(31, 45, 61, 0.06);
+}
+
+.monthGridHead {
+    padding: 0.6rem 0.5rem;
+    background: var(--team-background);
+    border-right: 1px solid var(--team-border);
+    border-bottom: 1px solid var(--team-border);
+    color: var(--team-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.monthGridCell {
+    min-height: 6.5rem;
+    padding: 0.3rem;
+    gap: 2px;
+    overflow: hidden;
+    border-right: 1px solid var(--team-border);
+    border-bottom: 1px solid var(--team-border);
+}
+
+.monthGridOutside {
+    background: var(--team-background);
+    opacity: 0.55;
+}
+
+.monthGridCellToday {
+    background: #eaf3fc;
+}
+
+.monthGridDate {
+    margin-bottom: 2px;
+    padding: 0 0.25rem;
+    color: var(--team-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.monthGridToday {
+    display: inline-block;
+    box-sizing: border-box;
+    width: 1.6rem;
+    height: 1.6rem;
+    margin-left: 0.1rem;
+    padding: 0 !important;
+    background: var(--team-blue);
+    border-radius: 50%;
+    color: #ffffff;
+    font-weight: 700;
+    line-height: 1.6rem !important;
+    text-align: center !important;
+}
+
+/* Chips */
+.calChip {
+    display: block;
+    overflow: hidden;
+    padding: 0 0.4rem;
+    border-left: 3px solid transparent;
+    border-radius: 0.25rem;
+    font-size: 0.72rem;
+    line-height: 1.2rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.calChipMore {
+    padding-left: 0.4rem;
+    color: var(--team-muted);
+    font-size: 0.72rem;
+}
+
+/* Teams: kleine stippen (en legenda) */
+.calDotRow {
+    gap: 0.25rem;
+    padding: 0.1rem 0.25rem;
+}
+
+.calDot {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    overflow: hidden;
+    border-radius: 50%;
+    font-size: 0;
+    line-height: 0.6rem;
+}
+
+/* Projectkleuren: geen groen/rood/oranje, want die betekenen al een status */
+.calDotTeam0 { background: #0a6ed1; }
+.calDotTeam1 { background: #00838f; }
+.calDotTeam2 { background: #8e24aa; }
+.calDotTeam3 { background: #3949ab; }
+.calDotTeam4 { background: #6d4c41; }
+
+/* Projectlabels in de maandagenda: lichte achtergrond + gekleurde rand */
+.calChipTeam0 { background: #e3f0fc; border-color: #0a6ed1; color: #084f96; }
+.calChipTeam1 { background: #e0f4f5; border-color: #00838f; color: #005f68; }
+.calChipTeam2 { background: #f5e8f8; border-color: #8e24aa; color: #6a1b80; }
+.calChipTeam3 { background: #e8eaf6; border-color: #3949ab; color: #283593; }
+.calChipTeam4 { background: #efebe9; border-color: #6d4c41; color: #4e342e; }
+
+.calLegend {
+    gap: 1rem;
+    margin-top: 0.5rem;
+}
+
+/* Legende bovenaan: blijft zichtbaar als je naar beneden scrolt */
+.calLegendTop {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 0.5rem 0;
+    background: var(--sapBackgroundColor);
+    row-gap: 0.5rem;
+}
+
+/* Projectlabel in de legende: zelfde stijl als in de kalender, maar volledige naam */
+.calLegendChip {
+    display: inline-block;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+}
+
+.calLegendItem {
+    gap: 0.4rem;
+}
+
+.calLegendName {
+    color: var(--team-muted);
+    font-size: 0.75rem;
+}
+
+/* Afwezigheden per status */
+.calChipAbs { font-weight: 600; }
+.calChipAbsDRAFT { background: #eceff1; border-color: #607d8b; color: #37474f; }
+.calChipAbsPENDING { background: #fff3e0; border-color: #e9730c; color: #8a4500; }
+.calChipAbsAPPROVED { background: #e8f5e9; border-color: #107e3e; color: #0b5a2b; }
+.calChipAbsREJECTED { background: #ffebee; border-color: #bb0000; color: #8b0000; }
+.calChipAbsUNAVAILABLE { background: #ffebee; border-color: #bb0000; color: #8b0000; }
+
+/* ---------- Teamkalender: statuskaartjes ---------- */
+
+.teamCalendarTable .sapMListTblCell { padding: 0.4rem; border-left: 1px solid var(--team-border); }
+.teamCalendarTable .sapMListTblCell:first-child { border-left: 0; }
+
+.calCell { padding: 0.35rem 0.5rem; border: 1px solid transparent; border-radius: 0.3rem; }
+.calCellAVAILABLE { background: #f1faf2; border-color: #b9dfc0; }
+.calCellUNAVAILABLE { background: #fff0f1; border-color: #f0b3b8; }
+.calCellPENDING { background: #fff6e8; border: 1px dashed #e9a94d; }
+
+/* ---------- Teamkalender: capaciteit ---------- */
+
+.calCapRow { gap: 0.4rem; padding: 0.1rem 0; }
+.calCapValue { font-weight: 700; }
+.calCapLabel { color: var(--team-muted); }
+.calCapTitle { color: var(--team-muted); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+
+.calDotAVAILABLE { background: #2e7d32; }
+.calDotPENDING { background: #e9730c; }
+.calDotUNAVAILABLE { background: #bb0000; }
+
+.calCell .calDot { margin-right: 0.4rem; }
+.calLegendDot { margin-right: 0.4rem; }
+.calCellNONE { background: #f5f7f9; border-color: var(--team-border); }
+.calCellNONE .sapMText { color: var(--team-muted); }
+/* Statusfilter: niet-passende vakjes grijs en doorschijnend; legenda "Not planned" */
+.calCellDimmed { background: #f5f7f9; border-color: var(--team-border); opacity: 0.35; }
+.calTileDimmed.sapMBtn { opacity: 0.35; }
+.calDotNONE { background: #eef1f4; box-shadow: inset 0 0 0 1px var(--team-border); }
+
+/* ---------- Filters: vaste breedte op desktop, volle breedte op gsm ---------- */
+
+.empFilterField,
+.calFilterField {
+    width: 12rem;
+}
+
+.empFilterWide {
+    width: 18rem;
+}
+
+/* Employees: filters in één raster met gelijke kolommen; kaart, padding en tussenruimte komen van .hrAbsenceFilters */
+/* Dubbele klasse: wint van display:flex van sap.m.VBox */
+.sapMFlexBox.empFilterGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    align-items: end;
+}
+
+.empFilterCell {
+    min-width: 0;
+}
+
+.empFilterClear {
+    justify-self: start;
+}
+
+.calFilterWide {
+    width: 16rem;
+}
+
+/* ---------- Teamkalender: horizontaal scrollen i.p.v. afsnijden ---------- */
+
+.teamPlanningTable.teamCalendarTable {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.teamCalendarTable .sapMListTbl {
+    min-width: 48rem;
+}
+
+/* Member-kolom blijft staan tijdens het scrollen */
+.teamCalendarTable .calMemberCol {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: #ffffff;
+    box-shadow: 1px 0 0 var(--team-border);
+}
+
+.teamCalendarTable th.calMemberCol {
+    background: #f5f7f9;
+}
+
+.teamCalendarTable .calendarCapacityRow > .calMemberCol {
+    background: #f5f7f9;
+}
+
+/* ---------- Teamkalender compact (gsm): één gekleurd vakje per dag ---------- */
+
+.teamCalendarTable.calCompact {
+    overflow-x: visible;
+}
+
+.teamCalendarTable.calCompact .sapMListTbl {
+    min-width: 0;
+}
+
+.teamCalendarTable.calCompact .sapMListTblCell,
+.teamCalendarTable.calCompact .sapMListTblHeaderCell {
+    padding: 0.3rem 0.15rem;
+}
+
+.teamCalendarTable.calCompact .sapMListTblHeaderCell .sapMColumnHeader {
+    padding-inline: 0;
+}
+
+.teamCalendarTable.calCompact .calMemberCol {
+    position: static;
+    box-shadow: none;
+    padding-left: 0.4rem;
+}
+
+.calCompactWeekday {
+    color: var(--team-muted);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.calCompactName {
+    max-width: 5rem;
+    margin-top: 0.15rem;
+    font-size: 0.75rem;
+}
+
+.calCompactCap {
+    gap: 0.1rem;
+    font-size: 0.75rem;
+}
+
+.calCompactCap .calDot {
+    margin-right: 0.25rem;
+}
+
+.calTileAmAVAILABLE { --cal-am: #cfead3; }
+.calTileAmUNAVAILABLE { --cal-am: #f7c6ca; }
+.calTileAmPENDING { --cal-am: #fde0b5; }
+.calTileAmNONE { --cal-am: #eef1f4; }
+.calTilePmAVAILABLE { --cal-pm: #cfead3; }
+.calTilePmUNAVAILABLE { --cal-pm: #f7c6ca; }
+.calTilePmPENDING { --cal-pm: #fde0b5; }
+.calTilePmNONE { --cal-pm: #eef1f4; }
+
+.calTile.sapMBtn {
+    width: 100%;
+    height: 2.75rem;
+    padding: 0;
+}
+
+.calTile.sapMBtn .sapMBtnInner,
+.calTile.sapMBtn:hover .sapMBtnInner,
+.calTile.sapMBtn .sapMBtnInner.sapMBtnActive {
+    width: 100%;
+    height: 2.75rem;
+    min-width: 0;
+    padding: 0;
+    background: linear-gradient(to bottom, var(--cal-am) 50%, var(--cal-pm) 50%) !important;
+    border: 1px solid var(--team-border) !important;
+    border-radius: 0.3rem;
+    color: var(--team-ink) !important;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-shadow: none;
+}
+
+/* Twee regels per vakje: elke regel vult precies een helft (AM boven, PM onder) */
+.calTile.sapMBtn,
+.calTile.sapMBtn .sapMBtnInner,
+.calTile.sapMBtn:hover .sapMBtnInner,
+.calTile.sapMBtn .sapMBtnInner.sapMBtnActive {
+    height: 2.8rem;
+}
+
+.calTile.sapMBtn .sapMBtnContent {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    padding: 0 0.15rem;
+    font-size: 0.625rem;
+    line-height: 1.4rem;
+    text-overflow: clip;
+    white-space: pre;
+}
+
+.calTile.sapMBtn .sapMBtnContent > bdi {
+    white-space: pre;
+}
+
+.calTileSplit.sapMBtn .sapMBtnContent {
+    font-weight: 600;
+}
+
+.calTile.sapMBtn:hover .sapMBtnInner {
+    filter: brightness(0.96);
+}
+
+.calTileAmNONE.calTilePmNONE .sapMBtnInner {
+    color: var(--team-muted) !important;
+    font-weight: 400;
+}
+
+.calScroll .monthGrid {
+    box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+    .empFilterField,
+    .empFilterWide,
+    .calFilterField,
+    .calFilterWide {
+        width: 100%;
+        margin-right: 0 !important;
+        margin-bottom: 0.5rem;
+    }
+
+    .empCountBox {
+        margin-left: 0 !important;
+    }
+
+    .empTable,
+    .teamCalendarTable,
+    .monthGrid {
+        margin-left: 0.5rem !important;
+        margin-right: 0.5rem !important;
+    }
+
+    .empTable.sapMList,
+    .teamCalendarTable.sapMList {
+        width: calc(100% - 1rem) !important;
+    }
+
+    .loginContent {
+        padding: 1rem;
+    }
+
+    .loginCard {
+        width: 100%;
+        max-width: 26rem;
+        padding: 1.75rem 1.5rem;
+    }
+
+    .loginHeaderMeta {
+        display: none;
+    }
+
+    .monthGridCell {
+        min-height: 5rem;
+    }
+}
+.projectWorkspace,
+.planningWorkspace {
+    box-sizing: border-box;
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: clamp(0.75rem, 3vw, 2rem);
+}
+
+.planningContent {
+    gap: 0.75rem;
+}
+
+.planningWeekToolbar {
+    border: 1px solid var(--sapGroup_ContentBorderColor);
+    border-radius: var(--sapElement_BorderCornerRadius);
+    background: var(--sapGroup_ContentBackground);
+}
+
+.planningSummary {
+    padding: 0.75rem 1rem;
+    gap: 0.5rem;
+    border: 1px solid var(--sapGroup_ContentBorderColor);
+    border-radius: var(--sapElement_BorderCornerRadius);
+    background: var(--sapGroup_ContentBackground);
+}
+
+.planningMetrics {
+    gap: 0.5rem 1.5rem;
+}
+
+.planningMetric {
+    min-width: 6rem;
+    flex: 1 0 auto;
+}
+
+.planningRole {
+    color: var(--sapTextColor);
+    font-weight: 600;
+}
+
+.planningSearch,
+.planningFilters {
+    gap: 0.75rem;
+}
+
+.planningSearchField {
+    max-width: 18rem;
+}
+
+.planningDayCell {
+    gap: 0.1875rem;
+    padding-block: 0.375rem;
+}
+
+.planningCapacityValue {
+    font-weight: 700;
+}
+
+.planningMuted {
+    font-size: 0.75rem;
+    color: var(--sapContent_LabelColor);
+}
+
+.planningTable .sapMListTblCell {
+    vertical-align: top;
+}
+
+@media (max-width: 599px) {
+    .planningTable .sapMListTblCell:first-child {
+        overflow-wrap: anywhere;
+    }
+}
+
+.projectSections,
+.projectDialogContent,
+.projectBookingResult {
+    gap: 1.25rem;
+}
+
+.absencePage > section {
+    overflow-x: hidden;
+    background: var(--sapBackgroundColor);
+}
+
+.absenceWorkspace {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 90rem;
+    min-width: 0;
+    margin-inline: auto;
+    padding: clamp(0.5rem, 2vw, 1.25rem);
+    gap: 0.875rem;
+}
+
+.absenceControls {
+    box-sizing: border-box;
+    flex-shrink: 0;
+    gap: 0.375rem 1rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--sapGroup_ContentBorderColor);
+    border-radius: var(--sapElement_BorderCornerRadius);
+    background: var(--sapGroup_ContentBackground);
+}
+
+.absenceViewSwitcher,
+.absenceFilterActions {
+    gap: 0.75rem;
+}
+
+.absenceStatusFilter {
+    width: 14rem;
+    max-width: 100%;
+    gap: 0.5rem;
+}
+
+.absenceYears {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    gap: 0.75rem;
+}
+
+.absenceYear {
+    box-sizing: border-box;
+    border: 1px solid var(--sapGroup_ContentBorderColor);
+    border-radius: var(--sapElement_BorderCornerRadius);
+    background: var(--sapGroup_ContentBackground);
+    overflow: hidden;
+}
+
+.absencePage .absenceYear > .sapMPanelContent {
+    padding: 0;
+    min-width: 0;
+    overflow-x: clip;
+    overflow-y: visible;
+}
+
+.absenceYear .sapMListTblCell {
+    padding-block: 0.5rem;
+}
+
+.absenceYear .sapMText,
+.absenceYear .sapMObjStatusText {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.absenceAgendaFrame {
+    container-type: size;
+    min-width: 0;
+    min-height: 0;
+}
+
+.absenceAgenda {
+    --absence-week-height: clamp(3rem, calc((100cqh - 5rem) / 6), 8.25rem);
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--sapGroup_ContentBorderColor);
+    border-radius: var(--sapElement_BorderCornerRadius);
+    background: var(--sapGroup_ContentBackground);
+}
+
+.absenceAgenda .sapMSPCMonthGrid > :not(.sapMSinglePCGridContent) {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.absenceAgenda .sapMSPCMonthWeekNumber {
+    display: none;
+}
+
+.absenceAgenda .sapMSPCMonthDays,
+.absenceAgenda .sapMSPCMonthDay,
+.absenceAgenda .sapMSPCMonthDayNames > .sapUiCalWH {
+    min-width: 0;
+}
+
+.absenceAgenda .sapMSPCMonthDayNames > .sapUiCalWH {
+    flex: 1 1 0;
+    width: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.absenceAgenda .sapMSPCMonthDays.sapMSPCMonthDaysMax0 {
+    height: var(--absence-week-height);
+}
+
+.absenceAgenda .sapMSPCMonthDays.sapMSPCMonthDaysMax1 {
+    height: max(4.25rem, var(--absence-week-height));
+}
+
+.absenceAgenda .sapMSPCMonthDays.sapMSPCMonthDaysMax2 {
+    height: max(6.125rem, var(--absence-week-height));
+}
+
+.absenceAgenda .sapMSPCMonthDays:is(.sapMSPCMonthDaysMax0, .sapMSPCMonthDaysMax1, .sapMSPCMonthDaysMax2) .sapMSPCMonthDay {
+    height: 100%;
+}
+
+.absenceDetailContent {
+    gap: 0.5rem;
+    padding: 1rem;
+}
+
+.absenceDetailSummary,
+.absenceDetailNotes {
+    gap: 0.875rem;
+}
+
+.absenceDetailHeading,
+.absenceDetailField,
+.absenceDetailActions {
+    gap: 0.25rem;
+}
+
+.absenceDetailContent .absenceDetailFacts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.absenceDetailContent :is(.sapMTitle, .sapMText, .sapMLnk, .sapMObjStatusText) {
+    overflow-wrap: anywhere;
+}
+
+.absenceDetailHeading .sapMTitle {
+    font-weight: 700;
+}
+
+@media (max-width: 599px) {
+    .absencePage {
+        --absence-footer-height: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .absencePage.sapMPageWithFooter > section {
+        bottom: var(--absence-footer-height);
+    }
+
+    .absenceWorkspace {
+        gap: 0.875rem;
+        padding: 0.75rem;
+    }
+
+    .absenceControls {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.625rem;
+        padding: 0.625rem;
+        border-radius: 0.875rem;
+    }
+
+    .absenceViewSwitcher {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.25rem;
+        padding-inline: 0.25rem;
+        border-radius: 0.625rem;
+        background: var(--sapList_Background);
+        box-shadow: inset 0 0 0 1px var(--sapGroup_ContentBorderColor);
+    }
+
+    .absenceViewSwitcher .sapMBtn {
+        width: 100%;
+    }
+
+    .absenceFilterActions {
+        width: 100%;
+        flex-wrap: nowrap;
+        gap: 0.625rem;
+    }
+
+    .absenceStatusFilter {
+        flex: 1 1 0;
+        min-width: 0;
+        width: auto;
+    }
+
+    .absenceYear {
+        border: 0;
+        background: transparent;
+    }
+
+    .absencePage .absenceYear > .sapMPanelContent {
+        border-bottom: 0;
+        background: transparent;
+    }
+
+    .absenceYear .sapMPanelHdr {
+        font-weight: 700;
+    }
+
+    .absenceMobileList .sapMListUl {
+        display: grid;
+        gap: 0.625rem;
+        padding-block: 0.125rem 0.5rem;
+        background: transparent;
+    }
+
+    .absenceMobileList .absenceMobileItem {
+        border: 1px solid var(--sapGroup_ContentBorderColor);
+        border-radius: 0.875rem;
+        overflow: hidden;
+    }
+
+    .absenceMobileCard {
+        min-width: 0;
+        gap: 0.375rem;
+        padding: 0.8125rem 0.25rem 0.8125rem 0.875rem;
+    }
+
+    .absenceMobileHeading,
+    .absenceMobileFacts,
+    .absenceMobileNotes {
+        gap: 0.375rem 0.625rem;
+    }
+
+    .absenceMobileCard .sapMTitle {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+
+    .absenceMobileUnread.sapMText {
+        flex: none;
+        color: var(--sapInformativeTextColor);
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .absenceMobilePeriod.sapMText,
+    .absenceMobileDays.sapMText {
+        color: var(--sapContent_LabelColor);
+    }
+
+    .absenceMobileFacts {
+        margin-top: 0.125rem;
+    }
+
+    .absenceMobileNotes .sapMObjStatusText {
+        font-size: 0.8125rem;
+    }
+
+    .absencePage .absenceMobileFooter.sapMTB {
+        height: var(--absence-footer-height);
+        padding-inline: 0.75rem;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .absencePhoneAgenda {
+        flex-shrink: 0;
+        gap: 0.625rem;
+        min-width: 0;
+    }
+
+    .absenceAgendaFrame {
+        container-type: normal;
+    }
+
+    .absenceAgenda {
+        --absence-day-header-height: 1.5rem;
+        --absence-appointment-height: 1.25rem;
+        --absence-appointment-step: 1.375rem;
+        --absence-appointment-lanes: 3;
+        border-radius: 0.875rem;
+        overflow: hidden;
+    }
+
+    .sapUiSizeCompact .absenceAgenda {
+        --absence-appointment-lanes: 4;
+    }
+
+    /* Override the phone theme's row minimum and fit the appointment lanes. */
+    .absencePage .absenceAgenda .sapMSPCMonthGrid .sapMSPCMonthDays {
+        height: max(2.5rem, calc(var(--absence-day-header-height) +
+            var(--absence-appointment-lanes) * var(--absence-appointment-step)));
+    }
+
+    /* Higher counts share the final lane with the overflow link. */
+    .absenceAgenda .sapMSPCMonthDaysMax0 { --absence-appointment-lanes: 0; }
+    .absenceAgenda .sapMSPCMonthDaysMax1 { --absence-appointment-lanes: 1; }
+    .absenceAgenda .sapMSPCMonthDaysMax2 { --absence-appointment-lanes: 2; }
+    .absenceAgenda .sapMSPCMonthDaysMax3 { --absence-appointment-lanes: 3; }
+
+    .absencePage .absenceAgenda .sapMSPCMonthGrid .sapMSPCMonthDays .sapMSPCMonthDay {
+        height: 100%;
+    }
+
+    .absencePage .absenceAgenda .sapMSPCMonthGrid .sapMSPCMonthDayNumber {
+        height: var(--absence-day-header-height);
+        padding-block-start: 0.25rem;
+    }
+
+    /* The renderer sets inline top offsets based on the standard SAPUI5 row height. */
+    .absenceAgenda .sapMSPCMonthGrid .sapMSinglePCAppointmentWrap.sapUiCalendarRowApps {
+        top: calc(var(--absence-day-header-height) + var(--absence-appointment-level, 0) *
+            var(--absence-appointment-step)) !important;
+        padding-inline: 0;
+    }
+
+    .absenceAgenda .sapMSinglePCAppointmentWrap[data-sap-level="1"] { --absence-appointment-level: 1; }
+    .absenceAgenda .sapMSinglePCAppointmentWrap[data-sap-level="2"] { --absence-appointment-level: 2; }
+    .absenceAgenda .sapMSinglePCAppointmentWrap[data-sap-level="3"] { --absence-appointment-level: 3; }
+
+    .absencePage .absenceAgenda .sapMSPCMonthGrid .sapMSPCMonthLnkMore {
+        top: auto !important;
+        height: var(--absence-appointment-step);
+        line-height: var(--absence-appointment-step);
+    }
+
+    .absenceAgenda .sapMSPCMonthLnkMore .sapMLnk {
+        font-size: 0.6875rem;
+    }
+
+    .absenceAgenda .sapMSPCMonthGrid .sapMSinglePCAppointmentWrap::before {
+        width: 0.1875rem;
+        height: var(--absence-appointment-height);
+    }
+
+    .absenceAgenda .sapMSPCMonthGrid .sapUiCalendarAppCont {
+        height: var(--absence-appointment-height);
+        min-height: var(--absence-appointment-height);
+    }
+
+    .absencePage .absenceAgenda .sapMSPCMonthGrid .sapMSinglePCAppointmentWrap.sapUiCalendarRowApps .sapUiCalendarApp {
+        height: var(--absence-appointment-height);
+        margin-inline-start: 0;
+    }
+
+    .absencePage .absenceAgenda .sapMSPCMonthGrid .sapUiCalendarApp .sapUiCalendarAppointmentWrapper > .sapUiCalendarAppTitle {
+        margin-inline: 0;
+        padding-inline: 0.125rem 0;
+        padding-block: 0;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        line-height: 1.25;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .absencePhoneDayHeading.sapMTitle {
+        padding-inline: 0.25rem;
+        min-width: 0;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .absencePhoneDayList .sapMListNoData {
+        min-height: 3.25rem;
+        padding-inline: 0.875rem;
+        border: 1px solid var(--sapGroup_ContentBorderColor);
+        border-radius: 0.75rem;
+        background: var(--sapGroup_ContentBackground);
+    }
+
+    .absenceDetailDialog .sapMDialogSection {
+        background: var(--sapBackgroundColor);
+    }
+
+    .absenceDetailContent {
+        gap: 0.75rem;
+    }
+
+    .absenceDetailCard {
+        padding: 0.875rem 1rem;
+        border: 1px solid var(--sapGroup_ContentBorderColor);
+        border-radius: 0.875rem;
+        background: var(--sapGroup_ContentBackground);
+    }
+
+    .absenceDetailHeading {
+        gap: 0.5rem;
+    }
+
+    .absenceDetailHeading .sapMTitle {
+        font-size: 1.5rem;
+        line-height: 1.2;
+    }
+
+    .absenceDetailFacts {
+        padding-block-start: 0.75rem;
+        border-block-start: 1px solid var(--sapGroup_ContentBorderColor);
+    }
+
+    .absenceDetailField .sapMText {
+        line-height: 1.45;
+    }
+
+    .absenceDetailPeriod.sapMText {
+        font-weight: 600;
+    }
+
+    .absenceDetailContent .sapMBtn {
+        width: 100%;
+    }
+}
+
+.hrAbsenceWorkspace {
+    margin: 0 auto;
+    max-width: 78rem;
+    box-sizing: border-box;
+    padding: clamp(0.875rem, 2.5vw, 2rem);
+    gap: 0.75rem;
+}
+
+.hrAbsenceQueues {
+    gap: 0.5rem;
+}
+
+.hrAbsenceRowActions {
+    gap: 0.375rem;
+}
+
+.hrAbsenceWorkspace .hrAbsenceListToolbar {
+    margin-top: 0.5rem;
+    padding-inline: 0;
+    background: transparent;
+    border: 0;
+}
+
+.hrAbsenceFilters,
+.hrAbsenceTable {
+    background: var(--sapGroup_ContentBackground);
+    border: 1px solid var(--sapGroup_ContentBorderColor);
+    border-radius: var(--sapElement_BorderCornerRadius);
+}
+
+.hrAbsenceFilters {
+    padding: 1rem;
+    gap: 0.75rem 1rem;
+}
+
+.hrAbsenceFilterField {
+    flex: 0 1 11rem;
+    min-width: 0;
+}
+
+.hrAbsencePeriodFilter {
+    flex-basis: 16rem;
+}
+
+.hrAbsenceTable {
+    overflow: hidden;
+}
+
+.hrAbsenceTable .sapMListTblCell {
+    padding-block: 0.45rem;
+}
+
+.hrRequestCard {
+    padding: clamp(0.875rem, 2.5vw, 1.5rem);
+    gap: 0.875rem;
+    background: var(--sapGroup_ContentBackground);
+    border: 1px solid var(--sapGroup_ContentBorderColor);
+    border-radius: var(--sapElement_BorderCornerRadius);
+}
+
+.hrRequestHeading,
+.hrRequestFacts {
+    gap: 0.75rem 1.5rem;
+}
+
+.hrRequestBalanceSection,
+.hrRequestBalances {
+    gap: 0.75rem;
+}
+
+.hrRequestBalances.sapMFlexBox {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+.hrBalanceCard {
+    min-width: 0;
+    gap: 0.5rem;
+}
+
+.hrBalanceCard .sapMTitle {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.hrBalancePeriod {
+    color: var(--sapContent_LabelColor);
+}
+
+.settingsWorkspace {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: clamp(0.875rem, 3vw, 2rem);
+    gap: 1rem;
+}
+
+.settingsFilterRow,
+.settingsEditorContent,
+.settingsFormSection {
+    gap: 0.75rem;
+}
+
+.settingsField {
+    flex: 0 1 16rem;
+    min-width: 0;
+}
+
+.settingsTable {
+    border: 1px solid var(--sapGroup_ContentBorderColor);
+    border-radius: var(--sapElement_BorderCornerRadius);
+    overflow: hidden;
+}
+
+.settingsRowInfo {
+    padding-block: 0.375rem;
+    gap: 0.25rem;
+}
+
+.settingsRowActions {
+    gap: 0.25rem;
+}
+
+.settingsEditorContent {
+    padding: 1rem;
+}
+
+@media (max-width: 599px) {
+    .settingsField {
+        flex-basis: 100%;
+    }
+}
+
+@media (max-width: 599px) {
+    .hrAbsenceWorkspace .hrAbsenceListToolbar {
+        margin-top: 0;
+    }
+
+    .hrAbsenceQueues {
+        gap: 0.25rem 0.375rem;
+    }
+
+    .hrAbsenceFilterField {
+        flex-basis: 100%;
+    }
+
+    .hrAbsenceRowActions {
+        gap: 0.25rem;
+    }
+}
+
+.projectOverview {
+    border: 1px solid var(--sapGroup_ContentBorderColor);
+    border-radius: var(--sapElement_BorderCornerRadius);
+    background: var(--sapGroup_ContentBackground);
+    padding: clamp(1rem, 3vw, 1.75rem);
+    gap: 1rem;
+}
+
+.projectMeta,
+.projectFormRow {
+    gap: 0.75rem 1.25rem;
+}
+
+.projectTotals {
+    gap: 0.75rem 2rem;
+}
+
+.projectMetric {
+    flex: 1 1 6rem;
+    gap: 0.375rem;
+    min-width: 0;
+}
+
+.projectMetric .sapMObjectNumberText {
+    font-size: 1.65rem;
+    line-height: 1.2;
+}
+
+.projectDescription {
+    max-width: 72ch;
+}
+
+.projectStrong {
+    font-weight: 600;
+}
+
+.projectMuted {
+    color: var(--sapContent_LabelColor);
+}
+
+.projectDialogContent {
+    padding: 1.25rem;
+    gap: 1rem;
+}
+
+.projectFormField {
+    flex: 1 1 10rem;
+    min-width: 0;
+}
+
+.projectNumberField {
+    flex: 0 1 6rem;
+    min-width: 4.5rem;
+}
+
+.projectRequirementFields,
+.projectConflictDetails {
+    padding: 0.75rem 0.5rem;
+}
+
+.projectBookingForm {
+    padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.projectBookingField {
+    gap: 0.125rem;
+    width: min(100%, 23rem);
+}
+
+.projectBookingResult {
+    gap: 0.625rem;
+}
+
+.projectBookingPlanner {
+    gap: 1rem 1.5rem;
+}
+
+.projectBookingCalendarPane {
+    flex: 2 1 23rem;
+    min-width: 0;
+    --projectBookingDayFill: color-mix(in srgb, var(--sapList_SelectionBorderColor) 20%, var(--sapList_Background));
+}
+
+.projectBookingSelectionPane {
+    flex: 1 1 14rem;
+    min-width: 0;
+    gap: 0.625rem;
+}
+
+.projectBookingDateChoices {
+    padding: 0.75rem;
+    gap: 0.25rem;
+}
+
+.projectBookingHalfChoices {
+    gap: 0.5rem;
+}
+
+.projectBookingSummary {
+    gap: 0.25rem;
+    padding: 0.875rem 1rem;
+    background: var(--sapInformationBackground, var(--sapGroup_ContentBackground));
+    border: 1px solid var(--sapGroup_ContentBorderColor);
+    border-radius: var(--sapElement_BorderCornerRadius);
+}
+
+#content .projectBookingCalendarPane .sapUiCal {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.projectBookingCalendarPane [data-booking-part="FULL"] .sapUiCalItemText {
+    background: var(--projectBookingDayFill);
+}
+
+.projectBookingCalendarPane [data-booking-part="AM"] .sapUiCalItemText {
+    background: linear-gradient(to right, var(--projectBookingDayFill) 50%, var(--sapList_Background) 50%);
+}
+
+.projectBookingCalendarPane [data-booking-part="PM"] .sapUiCalItemText {
+    background: linear-gradient(to left, var(--projectBookingDayFill) 50%, var(--sapList_Background) 50%);
+}
+
+.projectBookingTotal {
+    flex: 0 0 auto;
+}
+
+.projectBookingTotal .sapMObjectNumberText {
+    font-size: clamp(1.75rem, 5vw, 2.375rem);
+    line-height: 1.2;
+}
+
+.projectBookingChecking {
+    min-height: 1.5rem;
+    gap: 0.5rem;
+}

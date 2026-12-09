@@ -1,0 +1,231 @@
+<mvc:View
+    controllerName="teamapp.teamapp.controller.EmployeeDetail"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m">
+
+    <Page id="empDetailPage"
+        title="{= ${emp>/current/name} || ${i18n>empTitle} }"
+        showNavButton="true"
+        navButtonPress=".onNavBack"
+        busy="{loadState>/loading}"
+        binding="{emp>/current}">
+        <headerContent>
+            <Button id="editEmployeeProfile" icon="sap-icon://edit" tooltip="{i18n>settings.employeeEdit}" press=".onEditProfile"
+                visible="{= !!%{emp>/current} &amp;&amp; !!%{emp>/canEditProfile} }" />
+        </headerContent>
+        <content>
+            <VBox id="empDetailContent" class="projectWorkspace">
+                <MessageStrip id="empDetailErrorStrip"
+                    type="Error"
+                    showIcon="true"
+                    text="{i18n>empLoadFailed}"
+                    visible="{loadState>/error}">
+                    <link>
+                        <Link id="empDetailRetryLink" text="{i18n>common.tryAgain}" press=".onRetry" />
+                    </link>
+                </MessageStrip>
+
+                <VBox id="empDetailSections" class="projectSections" visible="{= !!${emp>/current} }">
+
+                    <!-- Samenvatting: zelfde kaart als Project detail -->
+                    <VBox id="empDetailInfo" class="projectOverview">
+                        <HBox id="empDetailMeta" wrap="Wrap" alignItems="Center" class="projectMeta">
+                            <ObjectStatus id="empDetailStatus"
+                                text="{emp>statusText}"
+                                state="{emp>statusState}"
+                                icon="{emp>statusIcon}" />
+                        </HBox>
+                        <HBox id="empDetailFacts" wrap="Wrap" class="projectTotals">
+                            <VBox id="empDetailEmailFact" class="projectMetric">
+                                <Label id="empDetailEmailLabel" text="{i18n>empEmail}" />
+                                <Text id="empDetailEmail" text="{= ${emp>email} || '-' }" />
+                            </VBox>
+                            <VBox id="empDetailDepartmentFact" class="projectMetric">
+                                <Label id="empDetailDepartmentLabel" text="{i18n>empDepartment}" />
+                                <Text id="empDetailDepartment" text="{= ${emp>departmentName} || '-' }" />
+                            </VBox>
+                            <VBox id="empDetailLocationFact" class="projectMetric">
+                                <Label id="empDetailLocationLabel" text="{i18n>empBaseLocation}" />
+                                <Text id="empDetailLocation" text="{= ${emp>location} || '-' }" />
+                            </VBox>
+                        </HBox>
+                        <HBox id="empDetailLinks" wrap="Wrap" class="projectMeta">
+                            <Button id="empDetailCalendar"
+                                visible="{emp>/canOpenCalendar}"
+                                text="{i18n>empOpenCalendar}"
+                                icon="sap-icon://calendar"
+                                type="Transparent"
+                                press=".onOpenCalendar" />
+                            <Button id="empDetailAbsences"
+                                text="{i18n>hrAbsences.viewEmployee}"
+                                icon="sap-icon://general-leave-request"
+                                type="Transparent"
+                                visible="{emp>/canViewAbsences}"
+                                press=".onOpenAbsences" />
+                        </HBox>
+                    </VBox>
+
+                    <!-- Access role: één rij met de bestaande dropdown -->
+                    <Table id="empDetailRoleTable">
+                        <headerToolbar>
+                            <OverflowToolbar id="empDetailRoleHeader"><Title id="empDetailRoleTitle" text="{i18n>empRole}" level="H2" /></OverflowToolbar>
+                        </headerToolbar>
+                        <columns>
+                            <Column id="empDetailRoleColumn"><Text id="empDetailRoleColumnTitle" text="{i18n>empAccessRoleCurrent}" /></Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem id="empDetailRoleRow">
+                                <cells>
+                                    <Select id="empDetailRole"
+                                        width="16rem"
+                                        selectedKey="{ path: 'emp>roleKey', mode: 'OneWay' }"
+                                        items="{ path: 'emp>/rowRoles', templateShareable: false }"
+                                        enabled="{emp>canAct}"
+                                        change=".onRoleChange">
+                                        <core:Item id="empDetailRoleItem" key="{emp>key}" text="{emp>text}" />
+                                    </Select>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+
+                    <!-- Functions: zelfde opbouw als Skills: sectietitel, een witte rij met de keuzelijst "Add function"
+                         (enkel wie functies mag bewerken) en de tabel eronder met seniority en verwijderknop per rij -->
+                    <VBox id="empDetailFunctionsSection">
+                        <List id="empDetailFunctionsAddList" showNoData="false">
+                            <headerToolbar>
+                                <OverflowToolbar id="empDetailFunctionsHeader"><Title id="empDetailFunctionsTitle" text="{i18n>empFunctions}" level="H2" /></OverflowToolbar>
+                            </headerToolbar>
+                            <items>
+                                <CustomListItem id="empDetailFunctionsAddRow" visible="{emp>/canEditFunctions}">
+                                    <HBox id="empDetailFunctionsAddBox" alignItems="Center" justifyContent="SpaceBetween" wrap="Wrap"
+                                        class="sapUiSmallMarginBeginEnd sapUiTinyMarginTopBottom">
+                                        <ComboBox id="empDetailAddFunction"
+                                            width="100%"
+                                            placeholder="{i18n>empAddFunction}"
+                                            ariaLabelledBy="empDetailFunctionsTitle"
+                                            items="{ path: 'emp>addableFunctions', templateShareable: false }"
+                                            selectionChange=".onAddFunction">
+                                            <core:Item id="empDetailAddFunctionItem" key="{emp>code}" text="{emp>name}" />
+                                            <layoutData>
+                                                <FlexItemData id="empDetailAddFunctionLayout" growFactor="1" maxWidth="20rem" />
+                                            </layoutData>
+                                        </ComboBox>
+                                        <Button id="empDetailNewFunction" type="Transparent" text="{i18n>empNewFunction}"
+                                            press=".onNewFunction" />
+                                    </HBox>
+                                </CustomListItem>
+                            </items>
+                        </List>
+                        <Table id="empDetailFunctionsTable"
+                            items="{ path: 'emp>functionRows', templateShareable: false }"
+                            noDataText="{i18n>empNoFunctions}">
+                            <columns>
+                                <Column id="empDetailFunctionColumn"><Text id="empDetailFunctionColumnTitle" text="{i18n>empFunction}" /></Column>
+                                <Column id="empDetailFunctionSeniorityColumn" width="14rem" minScreenWidth="Tablet" demandPopin="true"><Text id="empDetailFunctionSeniorityTitle" text="{i18n>empSeniority}" /></Column>
+                                <Column id="empDetailFunctionRemoveColumn" width="3rem" hAlign="End" visible="{emp>/canEditFunctions}" />
+                            </columns>
+                            <items>
+                                <ColumnListItem id="empDetailFunctionRow">
+                                    <cells>
+                                        <Text id="empDetailFunctionName" text="{emp>label}" class="projectStrong" />
+                                        <!-- Zonder bewerkrecht: alleen-lezen (geen pijltje, enkel de tekst) -->
+                                        <Select id="empDetailFunctionSeniority"
+                                            width="100%"
+                                            editable="{emp>/canEditFunctions}"
+                                            ariaLabelledBy="empDetailFunctionSeniorityTitle"
+                                            selectedKey="{ path: 'emp>seniorityKey', mode: 'OneWay' }"
+                                            items="{ path: 'emp>/rowSeniorities', templateShareable: false }"
+                                            change=".onFunctionSeniorityChange">
+                                            <core:Item id="empDetailFunctionSeniorityItem" key="{emp>key}" text="{emp>text}" />
+                                        </Select>
+                                        <Button id="empDetailRemoveFunction"
+                                            icon="sap-icon://decline"
+                                            type="Transparent"
+                                            tooltip="{i18n>empRemoveFunction}"
+                                            visible="{emp>/canEditFunctions}"
+                                            press=".onRemoveFunction" />
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </VBox>
+
+                    <!-- Projects: zelfde opbouw als "Staffing" -->
+                    <Table id="empDetailProjectsTable"
+                        items="{ path: 'emp>assignments', templateShareable: false }"
+                        noDataText="{i18n>empNoProjects}"
+                        growing="true">
+                        <headerToolbar>
+                            <OverflowToolbar id="empDetailProjectsHeader"><Title id="empDetailProjectsTitle" text="{i18n>empTeams}" level="H2" /></OverflowToolbar>
+                        </headerToolbar>
+                        <columns>
+                            <Column id="empDetailProjectColumn"><Text id="empDetailProjectColumnTitle" text="{i18n>empProject}" /></Column>
+                            <Column id="empDetailScheduleColumn" minScreenWidth="Tablet" demandPopin="true"><Text id="empDetailScheduleColumnTitle" text="{i18n>projectSchedule}" /></Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem id="empDetailProjectRow">
+                                <cells>
+                                    <Text id="empDetailProjectName" text="{emp>project}" class="projectStrong" />
+                                    <VBox id="empDetailSchedule">
+                                        <Text id="empDetailPeriod" text="{emp>period}" />
+                                        <Text id="empDetailDays" text="{emp>days}" class="projectMuted" visible="{= !!${emp>days} }" />
+                                    </VBox>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+
+                    <!-- Skills: sectietitel, dan een witte blok met keuzelijst + "New skill" en de lijst eronder -->
+                    <VBox id="empDetailSkillsSection">
+                        <List id="empDetailSkillsAddList">
+                            <headerToolbar>
+                                <OverflowToolbar id="empDetailSkillsHeader"><Title id="empDetailSkillsTitle" text="{i18n>empSkills}" level="H2" /></OverflowToolbar>
+                            </headerToolbar>
+                            <items>
+                                <CustomListItem id="empDetailSkillsAddRow">
+                                    <HBox id="empDetailSkillsAddBox" alignItems="Center" justifyContent="SpaceBetween" wrap="Wrap"
+                                        class="sapUiSmallMarginBeginEnd sapUiTinyMarginTopBottom">
+                                        <ComboBox id="empDetailSkills"
+                                            width="20rem"
+                                            placeholder="{i18n>empAddSkill}"
+                                            ariaLabelledBy="empDetailSkillsTitle"
+                                            items="{ path: 'emp>addableSkills', templateShareable: false }"
+                                            selectionChange=".onAddSkill">
+                                            <core:Item id="empDetailSkillItem" key="{emp>code}" text="{emp>name}" />
+                                        </ComboBox>
+                                        <Link id="empDetailNewSkill" text="{i18n>empNewSkill}" press=".onNewSkill" />
+                                    </HBox>
+                                </CustomListItem>
+                            </items>
+                        </List>
+                        <List id="empDetailSkillList"
+                            mode="Delete"
+                            delete=".onRemoveSkill"
+                            noDataText="{i18n>empNoSkills}"
+                            items="{ path: 'emp>skillRows', templateShareable: false }">
+                            <StandardListItem id="empDetailSkillRow" title="{emp>name}" />
+                        </List>
+                    </VBox>
+                </VBox>
+            </VBox>
+        </content>
+        <footer>
+            <!-- Enkel nog de bestaande acties; de links staan nu in de kaart -->
+            <OverflowToolbar id="empDetailFooter" visible="{= !!${emp>/current} &amp;&amp; ${emp>canAct} }">
+                <ToolbarSpacer id="empDetailFooterSpacer" />
+                <Button id="empDetailToggle"
+                    text="{emp>actionText}"
+                    type="{emp>actionType}"
+                    press=".onToggleActive" />
+                <Button id="empDetailDelete"
+                    text="{i18n>empDelete}"
+                    icon="sap-icon://delete"
+                    type="Transparent"
+                    visible="{emp>/canDeleteEmployee}"
+                    press=".onDelete" />
+            </OverflowToolbar>
+        </footer>
+    </Page>
+</mvc:View>

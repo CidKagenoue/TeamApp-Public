@@ -1,0 +1,143 @@
+<mvc:View
+    controllerName="teamapp.teamapp.controller.Employees"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m">
+
+    <Page id="empPage" title="{i18n>empTitle}">
+        <!-- Zelfde opbouw als Absence requests: hoofdactie rechts in de kopbalk -->
+        <headerContent>
+            <Button id="empNewButton" text="{i18n>empNew}" icon="sap-icon://add" type="Emphasized" press=".onNewEmployee" />
+        </headerContent>
+        <content>
+            <VBox id="employeesContent" class="hrAbsenceWorkspace">
+
+                <MessageStrip id="empErrorStrip"
+                    type="Error"
+                    showIcon="true"
+                    text="{i18n>empLoadFailed}"
+                    visible="{loadState>/error}">
+                    <link>
+                        <Link id="empRetryLink" text="{i18n>common.tryAgain}" press=".onRetry" />
+                    </link>
+                </MessageStrip>
+
+                <!-- Sectiekop zoals Absence requests: titel en "Showing x of y" links, Filters en Refresh rechts -->
+                <OverflowToolbar id="empListToolbar" class="hrAbsenceListToolbar">
+                    <Title id="empListHeading" level="H2" titleStyle="H4" text="{i18n>empTitle}" />
+                    <Text id="empCount" text="{emp>/count}" class="projectMuted" />
+                    <ToolbarSpacer id="empListSpacer" />
+                    <ToggleButton id="empFiltersToggle" icon="sap-icon://filter" text="{emp>/filtersLabel}"
+                        type="Transparent" pressed="{= %{emp>/filtersOpen} }" press=".onToggleFilters">
+                        <layoutData><OverflowToolbarLayoutData id="empFiltersToggleLayout" priority="NeverOverflow" /></layoutData>
+                    </ToggleButton>
+                    <Button id="empRefresh" icon="sap-icon://refresh" type="Transparent" tooltip="{i18n>hrAbsences.refresh}"
+                        press=".onRetry">
+                        <layoutData><OverflowToolbarLayoutData id="empRefreshLayout" priority="NeverOverflow" /></layoutData>
+                    </Button>
+                </OverflowToolbar>
+
+                <!-- Filterpaneel: zelfde kaart als Absence requests, velden in één raster met gelijke kolommen -->
+                <VBox id="empFilterBox" renderType="Bare" class="hrAbsenceFilters empFilterGrid" visible="{emp>/filtersOpen}">
+                    <VBox id="empSearchBox" class="empFilterCell">
+                        <Label id="empSearchLabel" text="{i18n>empSearchLabel}" labelFor="empSearch" />
+                        <SearchField id="empSearch" width="100%" value="{emp>/search}"
+                            placeholder="{i18n>empSearch}"
+                            liveChange=".onSearch" search=".onSearch" />
+                    </VBox>
+                    <VBox id="empRoleBox" class="empFilterCell">
+                        <Label id="empRoleLabel" text="{i18n>empRole}" labelFor="empRoleSelect" />
+                        <Select id="empRoleSelect"
+                            width="100%"
+                            selectedKey="{emp>/roleKey}"
+                            items="{emp>/roleOptions}"
+                            change=".onFilter">
+                            <core:Item id="empRoleItem" key="{emp>key}" text="{emp>text}" />
+                        </Select>
+                    </VBox>
+                    <VBox id="empDepartmentBox" class="empFilterCell">
+                        <Label id="empDepartmentLabel" text="{i18n>empDepartment}" labelFor="empDepartmentSelect" />
+                        <Select id="empDepartmentSelect"
+                            width="100%"
+                            selectedKey="{emp>/departmentKey}"
+                            items="{emp>/departmentOptions}"
+                            change=".onFilter">
+                            <core:Item id="empDepartmentItem" key="{emp>key}" text="{emp>text}" />
+                        </Select>
+                    </VBox>
+                    <VBox id="empStatusBox" class="empFilterCell">
+                        <Label id="empStatusLabel" text="{i18n>empAccount}" labelFor="empStatusSelect" />
+                        <Select id="empStatusSelect"
+                            width="100%"
+                            selectedKey="{emp>/statusKey}"
+                            items="{emp>/statusOptions}"
+                            change=".onFilter">
+                            <core:Item id="empStatusItem" key="{emp>key}" text="{emp>text}" />
+                        </Select>
+                    </VBox>
+                    <VBox id="empFunctionFilterBox" class="empFilterCell">
+                        <Label id="empFunctionFilterLabel" text="{i18n>empFunctions}" labelFor="empFunctionFilterSelect" />
+                        <Select id="empFunctionFilterSelect"
+                            width="100%"
+                            selectedKey="{emp>/functionKey}"
+                            items="{emp>/functionFilterOptions}"
+                            change=".onFilter">
+                            <core:Item id="empFunctionFilterItem" key="{emp>key}" text="{emp>text}" />
+                        </Select>
+                    </VBox>
+                    <VBox id="empSeniorityFilterBox" class="empFilterCell">
+                        <Label id="empSeniorityFilterLabel" text="{i18n>empSeniority}" labelFor="empSeniorityFilterSelect" />
+                        <Select id="empSeniorityFilterSelect"
+                            width="100%"
+                            selectedKey="{emp>/seniorityKey}"
+                            items="{emp>/seniorityFilterOptions}"
+                            change=".onFilter">
+                            <core:Item id="empSeniorityFilterItem" key="{emp>key}" text="{emp>text}" />
+                        </Select>
+                    </VBox>
+                    <Button id="empClearFilters" text="{i18n>hrAbsences.clearFilters}" type="Transparent"
+                        class="empFilterClear" enabled="{= %{emp>/filterCount} > 0 }" press=".onClearFilters" />
+                </VBox>
+
+                <Table id="empTable"
+                    busy="{loadState>/loading}"
+                    visible="{= !${loadState>/error} }"
+                    items="{emp>/visible}"
+                    growing="true"
+                    noDataText="{i18n>empNoData}"
+                    popinLayout="GridSmall"
+                    ariaLabelledBy="empListHeading"
+                    class="hrAbsenceTable">
+                    <columns>
+                        <Column id="empColName"><Text id="empHeadName" text="{i18n>empName}" /></Column>
+                        <Column id="empColDepartment" minScreenWidth="Tablet" demandPopin="true"><Text id="empHeadDepartment" text="{i18n>empDepartment}" /></Column>
+                        <Column id="empColRole" minScreenWidth="Tablet" demandPopin="true"><Text id="empHeadRole" text="{i18n>empRole}" /></Column>
+                        <Column id="empProjectRoleColumn" minScreenWidth="Tablet" demandPopin="true"><Text id="empProjectRoleHeading" text="{i18n>empFunctions}" /></Column>
+                        <Column id="empColTeams" hAlign="End" minScreenWidth="Desktop" demandPopin="true"><Text id="empHeadTeams" text="{i18n>empTeams}" /></Column>
+                        <Column id="empColAccount" minScreenWidth="Tablet" demandPopin="true"><Text id="empHeadAccount" text="{i18n>empAccount}" /></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem id="empRow" type="Navigation" press=".onOpenDetail">
+                            <cells>
+                                <ObjectIdentifier id="empCellName"
+                                    title="{emp>name}"
+                                    text="{emp>email}"
+                                    titleActive="{emp>/canOpenCalendar}"
+                                    titlePress=".onOpenCalendar" />
+                                <Text id="empCellDepartment" text="{emp>departmentName}" />
+                                <Text id="empCellRole" text="{= ${emp>roleName} || '-' }" />
+                                <Text id="empProjectRoleLabels" text="{= ${emp>functionsShort} || '-' }" tooltip="{emp>projectRoleLabels}" />
+                                <Text id="empCellTeamCount" text="{emp>teams}" />
+                                <ObjectStatus id="empCellAccount"
+                                    text="{emp>statusText}"
+                                    state="{emp>statusState}"
+                                    icon="{emp>statusIcon}" />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

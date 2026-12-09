@@ -1,0 +1,13 @@
+ID,userId,firstName,lastName,email,teamLeadUserId,role_code,department_ID,location,active
+11111111-1111-1111-1111-111111111111,employee@teamapp.local,Sam,Peeters,employee@teamapp.local,operations.lead@teamapp.local,EMPLOYEE,d1000000-0000-0000-0000-000000000001,Antwerp,true
+22222222-2222-2222-2222-222222222222,lead@teamapp.local,Lena,Maes,lead@teamapp.local,,LEAD,d1000000-0000-0000-0000-000000000001,Brussels,true
+33333333-3333-3333-3333-333333333333,hr@teamapp.local,Hanne,Claes,hr@teamapp.local,,HR,d1000000-0000-0000-0000-000000000002,Brussels,true
+44444444-4444-4444-4444-444444444444,operations.lead@teamapp.local,Olivia,Operations,operations.lead@teamapp.local,,ADMIN,d1000000-0000-0000-0000-000000000001,Antwerp,true
+55555555-5555-5555-5555-555555555555,platform.lead@teamapp.local,Piper,Platform,platform.lead@teamapp.local,operations.lead@teamapp.local,LEAD,d1000000-0000-0000-0000-000000000001,Ghent,true
+66666666-6666-6666-6666-666666666666,integration.lead@teamapp.local,Ian,Integration,integration.lead@teamapp.local,operations.lead@teamapp.local,LEAD,d1000000-0000-0000-0000-000000000001,Ghent,true
+77777777-7777-7777-7777-777777777777,demo.employee@teamapp.local,Alex,Demo,demo.employee@teamapp.local,,EMPLOYEE,d1000000-0000-0000-0000-000000000001,Remote,true
+88888888-8888-8888-8888-888888888888,admin@teamapp.local,Admin,User,admin@teamapp.local,,ADMIN,d1000000-0000-0000-0000-000000000002,Brussels,true
+99999999-9999-9999-9999-999999999991,alice,Alice,Demo,alice@teamapp.local,,ADMIN,d1000000-0000-0000-0000-000000000001,Antwerp,true
+99999999-9999-9999-9999-999999999992,bob,Bob,Demo,bob@teamapp.local,,ADMIN,d1000000-0000-0000-0000-000000000001,Antwerp,true
+99999999-9999-9999-9999-999999999993,carol,Carol,Demo,carol@teamapp.local,,ADMIN,d1000000-0000-0000-0000-000000000002,Brussels,true
+99999999-9999-9999-9999-999999999994,dave,Dave,Demo,dave@teamapp.local,,ADMIN,d1000000-0000-0000-0000-000000000002,Brussels,true

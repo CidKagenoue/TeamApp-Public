@@ -1,0 +1,27 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+    <!-- Nieuwe skill vanaf de detailpagina van een medewerker (HR/Admin): zelfde velden en look als
+         "Add · Skills" in Admin settings. Na bewaren krijgt deze medewerker de skill. -->
+    <Dialog id="empSkillDialog" title="{newSkill>/title}" contentWidth="32rem" stretchOnPhone="true"
+        busy="{newSkill>/busy}" initialFocus="empSkillDialogName">
+        <VBox id="empSkillDialogContent" class="settingsEditorContent">
+            <MessageStrip id="empSkillDialogError" type="Error" showIcon="true" text="{newSkill>/error}"
+                visible="{= !!${newSkill>/error} }" />
+            <VBox id="empSkillDialogFields" class="settingsFormSection">
+                <VBox id="empSkillDialogNameField">
+                    <Label id="empSkillDialogNameLabel" text="{i18n>settings.item}" labelFor="empSkillDialogName" required="true" />
+                    <Input id="empSkillDialogName" value="{newSkill>/name}" maxLength="60" submit=".onCreateSkill" />
+                </VBox>
+                <VBox id="empSkillDialogDescriptionField">
+                    <Label id="empSkillDialogDescriptionLabel" text="{i18n>settings.description}" labelFor="empSkillDialogDescription" />
+                    <TextArea id="empSkillDialogDescription" value="{newSkill>/descr}" width="100%" rows="3" maxLength="1000" />
+                </VBox>
+            </VBox>
+        </VBox>
+        <beginButton>
+            <Button id="empSkillDialogSave" text="{i18n>hrAbsences.save}" type="Emphasized" press=".onCreateSkill" />
+        </beginButton>
+        <endButton>
+            <Button id="empSkillDialogCancel" text="{i18n>cancel}" press=".onCancelNewSkill" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

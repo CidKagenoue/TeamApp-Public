@@ -1,0 +1,34 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+    <!-- Project lead overdragen (enkel HR): actieve medewerker met de rol Lead + startdatum.
+         De huidige lead stopt de dag ervoor; zijn boekingen en uren blijven staan. -->
+    <Dialog id="projectLeadHandoverDialog" title="{i18n>projectLeadHandoverTitle}" contentWidth="26rem" stretchOnPhone="true"
+        busy="{handover>/busy}">
+        <VBox id="projectLeadHandoverContent" class="sapUiSmallMargin">
+            <MessageStrip id="projectLeadHandoverError" type="Error" showIcon="true" text="{handover>/error}"
+                visible="{= !!${handover>/error} }" class="sapUiSmallMarginBottom" />
+            <Text id="projectLeadHandoverInfo" text="{i18n>projectLeadHandoverInfo}" class="sapUiSmallMarginBottom" />
+            <MessageStrip id="projectLeadHandoverImpact" type="Warning" showIcon="true" text="{handover>/impact}"
+                visible="{= !!${handover>/impact} }" class="sapUiSmallMarginBottom" />
+            <Label id="projectLeadHandoverEmployeeLabel" text="{i18n>projectLead}" labelFor="projectLeadHandoverEmployee"
+                required="true" />
+            <Select id="projectLeadHandoverEmployee" width="100%" forceSelection="false" showSecondaryValues="true"
+                selectedKey="{handover>/employeeID}" change=".onLeadHandoverChange" valueState="{handover>/employeeState}"
+                valueStateText="{i18n>projectLeadRequired}"
+                items="{path: 'handover>/candidates', templateShareable: false}">
+                <core:ListItem id="projectLeadHandoverOption" key="{handover>ID}" text="{handover>name}"
+                    additionalText="{handover>functions}" />
+            </Select>
+            <Label id="projectLeadHandoverStartLabel" text="{i18n>projectLeadHandoverStart}" labelFor="projectLeadHandoverStart"
+                required="true" />
+            <DatePicker id="projectLeadHandoverStart" value="{handover>/startDate}" valueFormat="yyyy-MM-dd" width="100%"
+                minDate="{handover>/minDate}" maxDate="{handover>/maxDate}" change=".onLeadHandoverChange"
+                valueState="{handover>/startState}" valueStateText="{i18n>projectLeadStartRequired}" />
+        </VBox>
+        <beginButton>
+            <Button id="projectLeadHandoverSave" text="{i18n>projectSave}" type="Emphasized" press=".onSaveLeadHandover" />
+        </beginButton>
+        <endButton>
+            <Button id="projectLeadHandoverCancel" text="{i18n>cancel}" press=".onCloseLeadHandover" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

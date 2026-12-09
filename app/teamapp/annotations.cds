@@ -1,0 +1,1 @@
+using AbsenceService as service from '../../srv/absence-service';

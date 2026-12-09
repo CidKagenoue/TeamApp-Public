@@ -1,0 +1,29 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+    <Dialog id="employeeProfileEditor" title="{i18n>settings.employeeEdit}" contentWidth="28rem"
+        stretchOnPhone="true" busy="{employeeEdit>/saving}">
+        <VBox id="employeeProfileFields" class="settingsEditorContent">
+            <MessageStrip id="employeeProfileError" type="Error" text="{employeeEdit>/error}" showIcon="true"
+                visible="{= !!%{employeeEdit>/error} }" />
+            <VBox id="employeeProfileFirstField">
+                <Label id="employeeProfileFirstLabel" text="{i18n>empFirstName}" labelFor="employeeProfileFirst" required="true" />
+                <Input id="employeeProfileFirst" value="{employeeEdit>/firstName}" maxLength="100" />
+            </VBox>
+            <VBox id="employeeProfileLastField">
+                <Label id="employeeProfileLastLabel" text="{i18n>empLastName}" labelFor="employeeProfileLast" required="true" />
+                <Input id="employeeProfileLast" value="{employeeEdit>/lastName}" maxLength="100" />
+            </VBox>
+            <VBox id="employeeProfileDepartmentField">
+                <Label id="employeeProfileDepartmentLabel" text="{i18n>occDepartment}" labelFor="employeeProfileDepartment" />
+                <Select id="employeeProfileDepartment" width="100%" selectedKey="{employeeEdit>/departmentKey}" items="{emp>/rowDepartments}">
+                    <core:Item id="employeeProfileDepartmentOption" key="{emp>key}" text="{emp>text}" />
+                </Select>
+            </VBox>
+            <VBox id="employeeProfileLocationField">
+                <Label id="employeeProfileLocationLabel" text="{i18n>occLocation}" labelFor="employeeProfileLocation" />
+                <Input id="employeeProfileLocation" value="{employeeEdit>/location}" maxLength="100" />
+            </VBox>
+        </VBox>
+        <beginButton><Button id="employeeProfileSave" text="{i18n>hrAbsences.save}" type="Emphasized" press=".onSaveProfile" /></beginButton>
+        <endButton><Button id="employeeProfileCancel" text="{i18n>cancel}" press=".onCancelProfile" /></endButton>
+    </Dialog>
+</core:FragmentDefinition>

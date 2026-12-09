@@ -1,0 +1,81 @@
+<mvc:View
+    controllerName="teamapp.teamapp.controller.SubmitAbsence"
+    xmlns:core="sap.ui.core"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <Page
+        id="submitPage"
+        busy="{form>/busy}"
+        title="{i18n>requestAbsenceTitle}"
+        showNavButton="true"
+        navButtonPress=".onNavBack">
+        <headerContent>
+            <Button id="cancelButton" text="{i18n>cancel}" type="Transparent" press=".onNavBack" />
+        </headerContent>
+
+        <VBox id="formBox" class="sapUiSmallMargin" width="auto">
+
+            <!-- Absence type (required) -->
+            <Label id="typeLabel" text="{i18n>absenceType}" required="true" labelFor="typeSelect" />
+            <Select id="typeSelect"
+                width="100%"
+                forceSelection="false"
+                selectedKey="{form>/type}"
+                change=".onTypeChange"
+                items="{absenceTypes>/}">
+                <core:Item id="typeItem" key="{absenceTypes>code}" text="{absenceTypes>name}" />
+            </Select>
+
+            <!-- Start date (required) -->
+            <Label id="startLabel" text="{i18n>startDate}" required="true" labelFor="startDate" class="sapUiSmallMarginTop" />
+            <DatePicker id="startDate"
+                width="100%"
+                value="{form>/startDate}"
+                valueFormat="yyyy-MM-dd"
+                displayFormat="medium" />
+
+            <!-- End date (required) -->
+            <Label id="endLabel" text="{i18n>endDate}" required="true" labelFor="endDate" class="sapUiSmallMarginTop" />
+            <DatePicker id="endDate"
+                width="100%"
+                value="{form>/endDate}"
+                valueFormat="yyyy-MM-dd"
+                displayFormat="medium" />        
+            <Label id="commentLabel" text="{i18n>absenceComment}" labelFor="commentInput" class="sapUiSmallMarginTop" />
+            <TextArea id="commentInput" width="100%" value="{form>/comment}" maxLength="500" growing="true" />
+            <VBox id="certificateBox" visible="{form>/attachmentAllowed}">
+                <Label id="certificateLabel" text="{i18n>medicalCertificate}" class="sapUiTinyMarginTop" />
+                <Text id="attachmentHint" text="{i18n>attachmentHint}" />
+                <ObjectStatus id="attachmentItem"
+                    visible="{= !!${form>/attachmentName} }"
+                    text="{form>/attachmentName}"
+                    icon="sap-icon://document"
+                    class="sapUiTinyMarginTop" />
+                <Button id="chooseFileButton"
+                    text="{i18n>chooseFile}"
+                    icon="sap-icon://attachment"
+                    width="100%"
+                    press=".onChooseFile" />
+                <Button id="removeAttachmentButton"
+                    visible="{= !!${form>/attachmentName} }"
+                    text="{i18n>removeAttachment}"
+                    icon="sap-icon://decline"
+                    type="Transparent"
+                    press=".onRemoveAttachment" />
+            </VBox>
+        </VBox>
+
+        <footer>
+            <OverflowToolbar id="submitFooter">
+                <ToolbarSpacer id="submitSpacer" />
+                <Button id="submitButton"
+                    enabled="{= !%{form>/busy} &amp;&amp; !%{form>/reading} }"
+                    text="{i18n>submitAbsence}"
+                    icon="sap-icon://add"
+                    type="Emphasized"
+                    press=".onSubmitAbsence" />
+            </OverflowToolbar>
+        </footer>
+    </Page>
+</mvc:View>

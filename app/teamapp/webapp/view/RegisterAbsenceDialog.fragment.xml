@@ -1,0 +1,58 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <!-- Lead registreert een afwezigheid voor een teamlid. Nooit type of reden (AGENTS.md §6). -->
+    <Dialog id="registerAbsenceDialog" title="{i18n>registerAbsenceTitle}" contentWidth="24rem">
+        <content>
+            <VBox id="registerFormBox" class="sapUiSmallMargin">
+                <Label id="registerMemberLabel" text="{i18n>registerAbsenceMember}" required="{= !!${registerForm>/pickMember} }" labelFor="registerMemberText" />
+                <Text id="registerMemberText" text="{registerForm>/employeeName}" visible="{= !${registerForm>/pickMember} }" />
+                <!-- Vanuit Project calendar: de lead kiest eerst een teamlid (doorzoekbaar) -->
+                <ComboBox id="registerMemberSelect"
+                    width="100%"
+                    placeholder="{i18n>registerAbsenceChooseMember}"
+                    ariaLabelledBy="registerMemberLabel"
+                    visible="{= !!${registerForm>/pickMember} }"
+                    selectedKey="{registerForm>/employeeID}"
+                    items="{ path: 'registerForm>/members', templateShareable: false }">
+                    <core:Item id="registerMemberItem" key="{registerForm>ID}" text="{registerForm>name}" />
+                </ComboBox>
+
+                <Label id="registerStartLabel" text="{i18n>startDate}" required="true"
+                    labelFor="registerStartDate" class="sapUiSmallMarginTop" />
+                <DatePicker id="registerStartDate"
+                    width="100%"
+                    value="{registerForm>/startDate}"
+                    valueFormat="yyyy-MM-dd"
+                    displayFormat="medium"
+                    change=".onRegisterFormChange" />
+
+                <Label id="registerEndLabel" text="{i18n>registerAbsenceEndDate}"
+                    labelFor="registerEndDate" class="sapUiSmallMarginTop" />
+                <DatePicker id="registerEndDate"
+                    width="100%"
+                    value="{registerForm>/endDate}"
+                    valueFormat="yyyy-MM-dd"
+                    displayFormat="medium"
+                    change=".onRegisterFormChange" />
+
+                <!-- Geen dagdeel: een lead-registratie is altijd een volledige dag;
+                     de employee of HR past dagdelen en einddatum aan bij het aanvullen -->
+
+                <Label id="registerCommentLabel" text="{i18n>absenceComment}"
+                    labelFor="registerComment" class="sapUiSmallMarginTop" />
+                <TextArea id="registerComment" width="100%" maxLength="500" growing="true"
+                    value="{registerForm>/comment}" />
+
+            </VBox>
+        </content>
+        <beginButton>
+            <Button id="registerSubmitButton" text="{i18n>registerAbsenceSubmit}" type="Emphasized"
+                press=".onSubmitRegisterAbsence" />
+        </beginButton>
+        <endButton>
+            <Button id="registerCancelButton" text="{i18n>cancel}" press=".onCancelRegisterAbsence" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

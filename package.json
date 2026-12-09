@@ -1,0 +1,155 @@
+{
+  "name": "Team_App",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@cap-js/hana": "^3.1.2",
+    "@sap/cds": "^10",
+    "@sap/xssec": "^4"
+  },
+  "devDependencies": {
+    "@cap-js/cds-test": "^1.0.2",
+    "@cap-js/sqlite": "^3",
+    "@sap/cds-dk": "^10.1.0",
+    "jest": "^30.5.2"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
+  },
+  "cds": {
+    "requires": {
+      "auth": {
+        "kind": "xsuaa"
+      },
+      "db": {
+        "kind": "hana"
+      },
+      "[test]": {
+        "db": {
+          "kind": "sqlite",
+          "credentials": {
+            "url": ":memory:"
+          }
+        },
+        "server": {
+          "body_parser": {
+            "limit": "15mb"
+          }
+        },
+        "auth": {
+          "kind": "mocked",
+          "users": {
+            "sam.peeters@example.test": {
+              "roles": [
+                "Employee"
+              ]
+            },
+            "lotte.janssens@example.test": {
+              "roles": [
+                "Employee"
+              ]
+            },
+            "nora.vermeulen@example.test": {
+              "roles": [
+                "Employee",
+                "LeadEmployee"
+              ]
+            },
+            "karen.dubois@example.test": {
+              "roles": [
+                "Employee",
+                "HR"
+              ]
+            },
+            "bram.peeters@example.test": {
+              "roles": [
+                "Admin"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "[development]": {
+      "requires": {
+        "db": {
+          "kind": "sqlite",
+          "credentials": {
+            "database": ":memory:"
+          }
+        },
+        "auth": {
+          "kind": "mocked",
+          "impl": "./srv/local-auth.cjs",
+          "users": {
+            "employee@teamapp.local": {
+              "roles": [
+                "Employee"
+              ]
+            },
+            "lead@teamapp.local": {
+              "roles": [
+                "Employee",
+                "LeadEmployee"
+              ]
+            },
+            "hr@teamapp.local": {
+              "roles": [
+                "Employee",
+                "HR"
+              ]
+            },
+            "admin@teamapp.local": { 
+              "roles": [
+                "Admin"
+                ] 
+              },
+            "operations.lead@teamapp.local": {
+              "roles": [
+                "Employee",
+                "LeadEmployee",
+                "HR",
+                "Admin"
+              ]
+            },
+            "platform.lead@teamapp.local": {
+              "roles": [
+                "Employee",
+                "LeadEmployee"
+              ]
+            },
+            "integration.lead@teamapp.local": {
+              "roles": [
+                "Employee",
+                "LeadEmployee"
+              ]
+            },
+            "demo.employee@teamapp.local": {
+              "roles": [
+                "Employee"
+              ]
+            },
+            "alice": {
+              "roles": ["Admin"]
+            },
+            "bob": {
+              "roles": ["Admin"]
+            },
+            "carol": {
+              "roles": ["Admin"]
+            },
+            "dave": {
+              "roles": ["Admin"]
+            }
+          }
+        }
+      }
+    }
+  },
+  "private": true,
+  "jest": {
+    "testEnvironment": "node",
+    "testTimeout": 20000
+  }
+}

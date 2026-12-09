@@ -1,0 +1,8 @@
+code,name,descr
+DRAFT,Incomplete,Awaiting required attachment
+PENDING,Pending,Awaiting approval
+APPROVED,Approved,Approved by HR
+REJECTED,Rejected,Rejected by HR
+INCOMPLETE,Incomplete,Registered by a lead; the employee still has to complete it
+WITHDRAWN,Withdrawn,Withdrawn by employee
+CANCELLED,Cancelled,Cancellation approved by HR

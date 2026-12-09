@@ -1,0 +1,141 @@
+<mvc:View
+    controllerName="teamapp.teamapp.controller.TeamCalendar"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m">
+
+    <Page id="calPage"
+        title="{= ${cal>/employeeName} ? ${i18n>calEmployeeTitle} + ' · ' + ${cal>/employeeName} : ${cal>/personalMode} ? ${i18n>calPersonalTitle} : !%{cal>/compact} &amp;&amp; ${cal>/teamName} ? ${i18n>calTitle} + ' · ' + ${cal>/teamName} : ${i18n>calTitle} }"
+        showNavButton="{cal>/personalMode}"
+        navButtonPress=".onNavBack">
+        <headerContent>
+            <Button id="calPrev" icon="sap-icon://navigation-left-arrow" visible="{= !%{cal>/compact} }"
+                tooltip="{= ${cal>/personalMode} ? ${i18n>calPrevMonth} : ${i18n>calPrevWeek} }" press=".onPrevWeek" />
+            <Text id="calWeekLabel" text="{cal>/weekLabel}" visible="{= !%{cal>/compact} }" />
+            <Button id="calNext" icon="sap-icon://navigation-right-arrow" visible="{= !%{cal>/compact} }"
+                tooltip="{= ${cal>/personalMode} ? ${i18n>calNextMonth} : ${i18n>calNextWeek} }" press=".onNextWeek" />
+            <Button id="calTodayButton" text="{= ${cal>/personalMode} ? ${i18n>calThisMonth} : ${i18n>calToday} }"
+                visible="{= !%{cal>/compact} }" press=".onToday" />
+        </headerContent>
+        <content>
+            <VBox id="calendarContent" class="teamCalendarContent">
+                <OverflowToolbar id="mobileCalendarNavigation" visible="{cal>/compact}">
+                    <Button id="mobileCalendarPrev" icon="sap-icon://navigation-left-arrow"
+                        tooltip="{= %{cal>/personalMode} ? %{i18n>calPrevMonth} : %{i18n>calPrevWeek} }" press=".onPrevWeek">
+                        <layoutData><OverflowToolbarLayoutData id="mobileCalendarPrevLayout" priority="NeverOverflow" /></layoutData>
+                    </Button>
+                    <Text id="mobileCalendarPeriod" text="{cal>/shortPeriod}" tooltip="{cal>/weekLabel}" />
+                    <Button id="mobileCalendarNext" icon="sap-icon://navigation-right-arrow"
+                        tooltip="{= %{cal>/personalMode} ? %{i18n>calNextMonth} : %{i18n>calNextWeek} }" press=".onNextWeek">
+                        <layoutData><OverflowToolbarLayoutData id="mobileCalendarNextLayout" priority="NeverOverflow" /></layoutData>
+                    </Button>
+                    <ToolbarSpacer id="mobileCalendarSpacer" />
+                    <Button id="mobileCalendarToday" text="{= %{cal>/personalMode} ? %{i18n>calThisMonth} : %{i18n>calToday} }" press=".onToday" />
+                </OverflowToolbar>
+                <MessageStrip id="calErrorStrip"
+                    class="sapUiSmallMargin"
+                    type="Error"
+                    showIcon="true"
+                    text="{cal>/errorText}"
+                    visible="{cal>/error}">
+                    <link>
+                        <Link id="calRetryLink" text="{i18n>common.tryAgain}" press=".onRetry" />
+                    </link>
+                </MessageStrip>
+                <HBox id="calendarFilters" visible="{= !${cal>/personalMode} }" wrap="Wrap" class="sapUiSmallMargin">
+                    <VBox id="calendarTeamFilterBox" class="calFilterField calFilterWide sapUiTinyMarginEnd">
+                        <Label id="calTeamLabel" text="{i18n>calTeam}" labelFor="calTeamSelect" />
+                        <Select id="calTeamSelect"
+                            width="100%"
+                            selectedKey="{cal>/teamId}"
+                            items="{cal>/teams}"
+                            change=".onTeamChange">
+                            <core:Item id="calTeamItem" key="{cal>ID}" text="{cal>name}" />
+                        </Select>
+                    </VBox>
+
+                    <VBox id="calendarStatusFilterBox" class="calFilterField sapUiTinyMarginEnd">
+                        <Label id="calStatusLabel" text="{i18n>calStatus}" labelFor="calStatusSelect" />
+                        <Select id="calStatusSelect"
+                            width="100%"
+                            selectedKey="{cal>/status}"
+                            items="{cal>/statusOptions}"
+                            change=".onStatusChange">
+                            <core:Item id="calStatusItem" key="{cal>key}" text="{cal>text}" />
+                        </Select>
+                    </VBox>
+
+                    <!-- Lead: afwezigheid registreren voor een teamlid; rechts, net boven de kalender -->
+                    <VBox id="calRegisterAbsenceBox" alignItems="End" justifyContent="End"
+                        visible="{= %{cal>/canRegister} &amp;&amp; !!%{cal>/teamId} }">
+                        <layoutData><FlexItemData id="calRegisterAbsenceLayout" growFactor="1" /></layoutData>
+                        <Button id="calRegisterAbsence" text="{i18n>registerAbsence}" icon="sap-icon://add-activity" type="Emphasized"
+                            enabled="{= !%{cal>/loading} &amp;&amp; !%{cal>/error} }"
+                            press=".onOpenRegisterAbsence" />
+                    </VBox>
+
+                </HBox>
+
+                <!-- Teammodus (leads / HR / admin) -->
+                <Table id="calTable"
+                    busy="{cal>/loading}"
+                    visible="{= !${cal>/personalMode} }"
+                    noDataText="{cal>/noData}"
+                    class="teamPlanningTable teamCalendarTable sapUiSmallMargin"
+                    width="calc(100% - 2rem)"
+                    fixedLayout="true"
+                    growing="true"
+                    growingThreshold="10"
+                    growingScrollToLoad="false" />
+
+                <!-- Statusfilter: niemand van het team heeft deze week die status -->
+                <MessageStrip id="calNoMatchStrip"
+                    class="sapUiSmallMarginBeginEnd sapUiSmallMarginBottom"
+                    type="Information"
+                    showIcon="true"
+                    text="{i18n>calNoStatusMatch}"
+                    visible="{= !${cal>/personalMode} &amp;&amp; !!${cal>/noMatch} }" />
+
+                <!-- Legenda teammodus -->
+                <HBox id="calStatusLegend"
+    visible="{= !${cal>/personalMode} }"
+    wrap="Wrap"
+    alignItems="Center"
+    class="sapUiSmallMarginBeginEnd">
+    <Text id="calLegendDotAvailable" text="&#160;" class="calDot calDotAVAILABLE calLegendDot" visible="{= !%{cal>/compact} }" />
+    <ObjectStatus id="calLegendAvailable" class="sapUiSmallMarginEnd"
+        text="{= %{cal>/compact} ? '✓ ' + %{i18n>availAVAILABLE} : %{i18n>availAVAILABLE} }" state="Success" />
+    <Text id="calLegendDotUnavailable" text="&#160;" class="calDot calDotUNAVAILABLE calLegendDot" visible="{= !%{cal>/compact} }" />
+    <ObjectStatus id="calLegendUnavailable" class="sapUiSmallMarginEnd"
+        text="{= %{cal>/compact} ? '× ' + %{i18n>availUNAVAILABLE} : %{i18n>availUNAVAILABLE} }" state="Error" />
+    <Text id="calLegendDotPending" text="&#160;" class="calDot calDotPENDING calLegendDot" visible="{= !%{cal>/compact} }" />
+    <ObjectStatus id="calLegendPending" class="sapUiSmallMarginEnd"
+        text="{= %{cal>/compact} ? '… ' + %{i18n>availPENDING} : %{i18n>availPENDING} }" state="Warning" />
+    <!-- Niet gepland: grijs, zelfde tekst/teken als in de vakjes -->
+    <Text id="calLegendDotNotPlanned" text="&#160;" class="calDot calDotNONE calLegendDot" visible="{= !%{cal>/compact} }" />
+    <ObjectStatus id="calLegendNotPlanned"
+        text="{= %{cal>/compact} ? '– ' + %{i18n>occNotPlanned} : %{i18n>occNotPlanned} }" state="None" />
+</HBox>
+
+                <!-- Persoonlijke modus: projectlegende bovenaan, zodat je niet moet scrollen -->
+                <HBox id="personalLegend"
+                    visible="{cal>/personalMode}"
+                    wrap="Wrap"
+                    alignItems="Center"
+                    class="calLegend calLegendTop sapUiSmallMarginBeginEnd sapUiSmallMarginTop" />
+
+                <!-- Persoonlijke modus: maandkalender als CSS-grid -->
+                <ScrollContainer id="personalGridScroll"
+                    visible="{cal>/personalMode}"
+                    horizontal="true"
+                    vertical="false"
+                    width="100%"
+                    class="calScroll">
+                    <VBox id="personalGrid"
+                        renderType="Bare"
+                        class="monthGrid sapUiSmallMargin" />
+                </ScrollContainer>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

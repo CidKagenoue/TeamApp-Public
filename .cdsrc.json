@@ -1,0 +1,41 @@
+{
+  "[development]": {
+    "requires": {
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "database": ":memory:"
+        }
+      },
+      "auth": {
+        "kind": "mocked",
+        "users": {
+          "employee@teamapp.local": {
+            "roles": [
+              "Employee"
+            ]
+          },
+          "lead@teamapp.local": {
+            "roles": [
+              "Employee",
+              "LeadEmployee"
+            ]
+          },
+          "operations.lead@teamapp.local": {
+            "roles": [
+              "Employee",
+              "LeadEmployee",
+              "HR",
+              "Admin"
+            ]
+          },
+          "demo.employee@teamapp.local": {
+            "roles": [
+              "Employee"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

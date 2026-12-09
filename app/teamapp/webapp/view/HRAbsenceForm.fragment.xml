@@ -1,0 +1,66 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+    <Dialog id="hrAbsenceForm" title="{= %{hrForm>/absenceID} ? %{i18n>hrAbsences.correctTitle} : %{i18n>hrAbsences.register} }"
+        contentWidth="32rem" stretch="{device>/system/phone}" busy="{hrForm>/saving}">
+        <VBox id="hrAbsenceFields" class="sapUiSmallMargin">
+            <Title id="hrFormEmployee" level="H2" class="sapUiSmallMarginBottom"
+                text="{parts: ['hrForm>/employee/firstName', 'hrForm>/employee/lastName', 'hrForm>/employee/userId'], formatter: '.formatName'}" />
+            <Label id="hrTypeLabel" text="{i18n>absenceType}" labelFor="hrType" required="true" />
+            <Select id="hrType" width="100%" forceSelection="false" selectedKey="{hrForm>/type}"
+                items="{path: '/AbsenceTypes', parameters: {$filter: 'requestable eq true', $orderby: 'name'}}">
+                <core:Item id="hrTypeOption" key="{code}" text="{name}" />
+            </Select>
+
+            <HBox id="hrPeriodFields" justifyContent="SpaceBetween" class="sapUiSmallMarginTop">
+                <VBox id="hrStartFields" width="48%">
+                    <Label id="hrStartDateLabel" text="{i18n>startDate}" labelFor="hrStartDate" required="true" />
+                    <DatePicker id="hrStartDate" width="100%" value="{hrForm>/startDate}" valueFormat="yyyy-MM-dd"
+                        displayFormat="medium" change=".onDateChange" valueStateText="{i18n>hrAbsences.datesRequired}" />
+                    <Label id="hrStartPartLabel" text="{i18n>hrAbsences.startPart}" labelFor="hrStartPart" class="sapUiTinyMarginTop"
+                        visible="{= !!%{hrForm>/startDate} &amp;&amp; !!%{hrForm>/endDate} &amp;&amp; %{hrForm>/startDate} !== %{hrForm>/endDate} }" />
+                    <Select id="hrStartPart" width="100%" selectedKey="{hrForm>/startDayPart}"
+                        visible="{= !!%{hrForm>/startDate} &amp;&amp; !!%{hrForm>/endDate} &amp;&amp; %{hrForm>/startDate} !== %{hrForm>/endDate} }">
+                        <core:Item id="hrFullStart" key="FULL" text="{i18n>hrAbsences.fullDay}" />
+                        <core:Item id="hrAfternoon" key="PM" text="{i18n>hrAbsences.afternoonOnly}" />
+                    </Select>
+                </VBox>
+                <VBox id="hrEndFields" width="48%">
+                    <Label id="hrEndDateLabel" text="{i18n>endDate}" labelFor="hrEndDate" required="true" />
+                    <DatePicker id="hrEndDate" width="100%" value="{hrForm>/endDate}" valueFormat="yyyy-MM-dd"
+                        displayFormat="medium" change=".onDateChange" valueStateText="{i18n>hrAbsences.datesRequired}" />
+                    <Label id="hrEndPartLabel" text="{i18n>hrAbsences.endPart}" labelFor="hrEndPart" class="sapUiTinyMarginTop"
+                        visible="{= !!%{hrForm>/startDate} &amp;&amp; !!%{hrForm>/endDate} &amp;&amp; %{hrForm>/startDate} !== %{hrForm>/endDate} }" />
+                    <Select id="hrEndPart" width="100%" selectedKey="{hrForm>/endDayPart}"
+                        visible="{= !!%{hrForm>/startDate} &amp;&amp; !!%{hrForm>/endDate} &amp;&amp; %{hrForm>/startDate} !== %{hrForm>/endDate} }">
+                        <core:Item id="hrFullEnd" key="FULL" text="{i18n>hrAbsences.fullDay}" />
+                        <core:Item id="hrMorning" key="AM" text="{i18n>hrAbsences.morningOnly}" />
+                    </Select>
+                </VBox>
+            </HBox>
+
+            <VBox id="hrSingleDay" class="sapUiSmallMarginTop"
+                visible="{= !!%{hrForm>/startDate} &amp;&amp; %{hrForm>/startDate} === %{hrForm>/endDate} }">
+                <Label id="hrSingleDayLabel" text="{i18n>hrAbsences.dayPart}" labelFor="hrSingleDayPart" />
+                <SegmentedButton id="hrSingleDayPart" width="100%" selectedKey="{hrForm>/singleDayPart}" ariaLabelledBy="hrSingleDayLabel">
+                    <items>
+                        <SegmentedButtonItem id="hrSingleFull" key="FULL" text="{i18n>hrAbsences.fullDay}" />
+                        <SegmentedButtonItem id="hrSingleAM" key="AM" text="{i18n>hrAbsences.morning}" />
+                        <SegmentedButtonItem id="hrSinglePM" key="PM" text="{i18n>hrAbsences.afternoon}" />
+                    </items>
+                </SegmentedButton>
+            </VBox>
+
+            <VBox id="hrPreviousNote" visible="{= !!%{hrForm>/previousNote} }" class="sapUiSmallMarginTop">
+                <Label id="hrPreviousNoteLabel" text="{i18n>hrAbsences.previousNote}" labelFor="hrPreviousNoteText" />
+                <Text id="hrPreviousNoteText" text="{hrForm>/previousNote}" />
+            </VBox>
+            <Label id="hrNoteLabel" text="{i18n>hrAbsences.note}" labelFor="hrNote" required="true" class="sapUiSmallMarginTop" />
+            <TextArea id="hrNote" width="100%" value="{hrForm>/hrNote}" maxLength="500" rows="3" />
+        </VBox>
+        <beginButton>
+            <Button id="hrSave" text="{i18n>hrAbsences.save}" type="Emphasized" press=".onSave" />
+        </beginButton>
+        <endButton>
+            <Button id="hrCancel" text="{i18n>cancel}" press=".onCancel" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,153 @@
+<mvc:View
+    controllerName="teamapp.teamapp.controller.TeamDetail"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m">
+
+    <Page
+        id="teamDetailPage"
+        title="{i18n>teamDetailTitle}"
+        busy="{loadState>/loading}"
+        showNavButton="true"
+        navButtonPress=".onNavBack">
+        <headerContent>
+            <Select
+                id="teamSwitchSelect"
+                visible="{= !${detail>/notFound} }"
+                selectedKey="{detail>/ID}"
+                items="{teams>/}"
+                change=".onSwitchTeam">
+                <core:Item id="teamSwitchItem" key="{teams>ID}" text="{teams>name}" />
+            </Select>
+        </headerContent>
+
+        <content>
+            <MessageStrip
+                id="teamNotFoundStrip"
+                visible="{= !!${detail>/notFound} }"
+                type="Error"
+                showIcon="true"
+                text="{i18n>teamNotFound}"
+                class="sapUiSmallMargin">
+                <link>
+                    <Link id="teamNotFoundBackLink" text="{i18n>teamDetail.backToTeams}" press=".onNavBack" />
+                </link>
+            </MessageStrip>
+            <MessageStrip
+                id="teamLoadErrorStrip"
+                visible="{loadState>/error}"
+                type="Error"
+                showIcon="true"
+                text="{i18n>teamDetail.loadError}"
+                class="sapUiSmallMargin">
+                <link>
+                    <Link id="teamRetryLink" text="{i18n>common.tryAgain}" press=".onRetry" />
+                </link>
+            </MessageStrip>
+
+            <VBox id="teamInfoBox" visible="{= !${detail>/notFound} &amp;&amp; !${loadState>/error} }" class="sapUiSmallMargin">
+                <Title id="teamNameTitle" text="{detail>/name}" level="H2" />
+                <ObjectStatus
+                    id="teamDetailStatus"
+                    class="sapUiTinyMarginTop"
+                    text="{path: 'detail>/status', formatter: '.formatStatusText'}"
+                    state="{path: 'detail>/status', formatter: '.formatStatusState'}"
+                    icon="{path: 'detail>/status', formatter: '.formatStatusIcon'}" />
+                <Text
+                    id="teamDetailPeriod"
+                    class="sapUiTinyMarginTop"
+                    text="{
+                        parts: ['detail>/startDate', 'detail>/endDate'],
+                        formatter: '.formatPeriod'
+                    }" />
+                <Button
+                    id="openPlanningButton"
+                    class="sapUiSmallMarginTop"
+                    icon="sap-icon://bar-chart"
+                    text="{i18n>openPlanning}"
+                    press=".onOpenPlanning" />
+                <Button
+                    id="editTeamButton"
+                    class="sapUiTinyMarginTop"
+                    visible="{= !!${detail>/canManage} }"
+                    icon="sap-icon://edit"
+                    text="{i18n>editTeam}"
+                    press=".onEditTeam" />
+            </VBox>
+
+            <Table
+                id="teamMembersTable"
+                visible="{= !${detail>/notFound} &amp;&amp; !${loadState>/error} }"
+                headerText="{i18n>teamDetailMembersTitle}"
+                noDataText="{i18n>noMembers}"
+                items="{detail>/assignments}">
+                <columns>
+                    <Column id="memberNameColumn"><Text id="memberNameColumnText" text="{i18n>memberName}" /></Column>
+                    <Column id="memberPeriodColumn" minScreenWidth="Tablet" demandPopin="true"><Text id="memberPeriodColumnText" text="{i18n>assignmentPeriod}" /></Column>
+                    <Column id="memberActionsColumn" hAlign="End"><Text id="memberActionsColumnText" text="" /></Column>
+                </columns>
+                <items>
+                    <ColumnListItem id="memberRow">
+                        <cells>
+                            <ObjectIdentifier
+                                id="memberRowName"
+                                titleActive="{= %{detail>/isHR} || (%{detail>/isTeamLead} &amp;&amp; !%{detail>endedAt}) }"
+                                titlePress=".onOpenMemberCalendar"
+                                title="{
+                                    parts: ['detail>employee/firstName', 'detail>employee/lastName'],
+                                    formatter: '.formatEmployeeName'
+                                }" />
+                            <Text id="memberRowPeriod"
+                                text="{
+                                    parts: ['detail>startDate', 'detail>endDate', 'detail>dayPart', 'detail>selectedDates'],
+                                    formatter: '.formatAssignmentPeriod'
+                                }" />
+                            <HBox id="memberActionsBox" justifyContent="End" wrap="Wrap">
+                                <Button id="registerAbsenceButton"
+                                    text="{i18n>registerAbsence}"
+                                    icon="sap-icon://add-activity"
+                                    type="Transparent"
+                                    visible="{
+                                        parts: ['detail>/canRegister', 'detail>startDate', 'detail>endDate', 'detail>endedAt'],
+                                        formatter: '.canRegisterFor'
+                                    }"
+                                    press=".onRegisterAbsence" />
+                                <Button id="removeMemberButton"
+                                    text="{i18n>removeMember}"
+                                    type="Transparent"
+                                    visible="{
+                                        parts: ['detail>/canManage', 'detail>endedAt', 'detail>endDate'],
+                                        formatter: '.canRemoveMember'
+                                    }"
+                                    press=".onRemoveMember" />
+                            </HBox>
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+            <Button id="addMemberButton"
+                class="sapUiSmallMargin"
+                visible="{= !!${detail>/canManage} }"
+                text="{i18n>addMember}"
+                icon="sap-icon://add"
+                press=".onAddMember" />
+        </content>
+        <footer>
+            <OverflowToolbar id="teamDetailFooter" visible="{= !!${detail>/canArchive} || !!${detail>/canDelete} }">
+                <ToolbarSpacer id="teamDetailSpacer" />
+                <Button id="archiveTeamButton"
+                    text="{i18n>archiveTeam}"
+                    icon="sap-icon://archive"
+                    type="Transparent"
+                    visible="{= !!${detail>/canArchive} }"
+                    press=".onArchiveTeam" />
+                <Button id="deleteTeamButton"
+                    text="{i18n>deleteTeam}"
+                    icon="sap-icon://delete"
+                    type="Reject"
+                    visible="{= !!${detail>/canDelete} }"
+                    press=".onDeleteTeam" />
+            </OverflowToolbar>
+        </footer>
+    </Page>
+</mvc:View>

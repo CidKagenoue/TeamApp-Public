@@ -1,0 +1,88 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+    <Dialog id="settingsEditor" title="{settingsForm>/title}" contentWidth="32rem"
+        stretchOnPhone="true" busy="{settingsForm>/busy}">
+        <VBox id="settingsEditorContent" class="settingsEditorContent">
+            <MessageStrip id="settingsFormError" type="Error" showIcon="true" text="{settingsForm>/error}"
+                visible="{= !!%{settingsForm>/error} }" />
+            <VBox id="settingsCatalogEntry" class="settingsFormSection" visible="{= %{settingsForm>/section} !== 'balances' }">
+                <VBox id="settingsNameField">
+                    <Label id="settingsNameLabel" text="{i18n>settings.item}" labelFor="settingsName" required="true" />
+                    <Input id="settingsName" value="{settingsForm>/name}" maxLength="100" />
+                </VBox>
+                <VBox id="settingsDescriptionField" visible="{= %{settingsForm>/section} !== 'departments' &amp;&amp; %{settingsForm>/section} !== 'closures' }">
+                    <Label id="settingsDescriptionLabel" text="{i18n>settings.description}" labelFor="settingsDescription" />
+                    <TextArea id="settingsDescription" value="{settingsForm>/descr}" maxLength="1000" growing="true" />
+                </VBox>
+                <VBox id="settingsClosureFields" visible="{= %{settingsForm>/section} === 'closures' }">
+                    <Label id="settingsClosureDateLabel" text="{i18n>settings.date}" labelFor="settingsClosureDate" required="true" />
+                    <DatePicker id="settingsClosureDate" width="100%" value="{settingsForm>/date}" valueFormat="yyyy-MM-dd"
+                        displayFormat="medium" editable="{= !%{settingsForm>/editing} }" />
+                </VBox>
+            </VBox>
+            <VBox id="settingsPolicyFields" class="settingsFormSection" visible="{= %{settingsForm>/section} === 'leaveTypes' }">
+                <CheckBox id="settingsRequestable" text="{i18n>settings.requestable}" selected="{settingsForm>/requestable}" />
+                <CheckBox id="settingsAdvanceNotice" text="{i18n>settings.requiresAdvance}" selected="{settingsForm>/requiresAdvance}" />
+                <VBox id="settingsNoticeField" visible="{settingsForm>/requiresAdvance}">
+                    <Label id="settingsNoticeLabel" text="{i18n>settings.noticeDays}" labelFor="settingsNotice" />
+                    <Input id="settingsNotice" type="Number" value="{settingsForm>/minNoticeDays}" />
+                </VBox>
+                <CheckBox id="settingsAllowPast" text="{i18n>settings.allowPast}" selected="{settingsForm>/canRegisterAfterwards}" />
+                <VBox id="settingsReportingField" visible="{settingsForm>/canRegisterAfterwards}">
+                    <Label id="settingsReportingLabel" text="{i18n>settings.reportWithin}" labelFor="settingsReporting" wrapping="true" />
+                    <Input id="settingsReporting" type="Number" value="{settingsForm>/reportWithinDays}" />
+                </VBox>
+                <VBox id="settingsCertificateField">
+                    <Label id="settingsCertificateLabel" text="{i18n>settings.certificateAfter}" labelFor="settingsCertificate" wrapping="true" />
+                    <Input id="settingsCertificate" type="Number" value="{settingsForm>/certificateAfterDays}" />
+                </VBox>
+                <VBox id="settingsDefaultField">
+                    <Label id="settingsDefaultLabel" text="{i18n>settings.defaultAllowance}" labelFor="settingsDefault" />
+                    <Select id="settingsDefault" width="100%" selectedKey="{settingsForm>/cycle}">
+                        <core:Item id="settingsDefaultNone" key="none" text="{i18n>settings.noDefault}" />
+                        <core:Item id="settingsDefaultYear" key="year" text="{i18n>settings.annual}" />
+                        <core:Item id="settingsDefaultQuarter" key="quarter" text="{i18n>settings.quarterly}" />
+                    </Select>
+                </VBox>
+                <VBox id="settingsDefaultDaysField" visible="{= %{settingsForm>/cycle} !== 'none' }">
+                    <Label id="settingsDefaultDaysLabel" text="{i18n>settings.days}" labelFor="settingsDefaultDays" required="true" />
+                    <Input id="settingsDefaultDays" type="Number" value="{settingsForm>/defaultDays}" />
+                </VBox>
+            </VBox>
+            <VBox id="settingsBalanceFields" class="settingsFormSection" visible="{= %{settingsForm>/section} === 'balances' }">
+                <VBox id="settingsBalanceTypeField">
+                    <Label id="settingsBalanceTypeLabel" text="{i18n>settings.leaveType}" labelFor="settingsBalanceType" required="true" />
+                    <Select id="settingsBalanceType" width="100%" forceSelection="false" selectedKey="{settingsForm>/leaveType}"
+                        enabled="{= !%{settingsForm>/editing} }" items="{settings>/leaveTypes}" change=".onBalanceTypeChange">
+                        <core:Item id="settingsBalanceTypeOption" key="{settings>code}" text="{settings>name}" />
+                    </Select>
+                </VBox>
+                <VBox id="settingsCycleField">
+                    <Label id="settingsCycleLabel" text="{i18n>settings.period}" labelFor="settingsCycle" />
+                    <Select id="settingsCycle" width="100%" selectedKey="{settingsForm>/balanceCycle}" enabled="{= !%{settingsForm>/editing} }">
+                        <core:Item id="settingsYearCycle" key="year" text="{i18n>settings.annual}" />
+                        <core:Item id="settingsQuarterCycle" key="quarter" text="{i18n>settings.quarterly}" />
+                    </Select>
+                </VBox>
+                <VBox id="settingsYearField">
+                    <Label id="settingsYearLabel" text="{i18n>settings.year}" labelFor="settingsYear" required="true" />
+                    <Input id="settingsYear" type="Number" value="{settingsForm>/year}" editable="{= !%{settingsForm>/editing} }" />
+                </VBox>
+                <VBox id="settingsQuarterField" visible="{= %{settingsForm>/balanceCycle} === 'quarter' }">
+                    <Label id="settingsQuarterLabel" text="{i18n>settings.quarter}" labelFor="settingsQuarter" />
+                    <Select id="settingsQuarter" width="100%" selectedKey="{settingsForm>/quarter}" enabled="{= !%{settingsForm>/editing} }">
+                        <core:Item id="settingsQuarter1" key="1" text="Q1" />
+                        <core:Item id="settingsQuarter2" key="2" text="Q2" />
+                        <core:Item id="settingsQuarter3" key="3" text="Q3" />
+                        <core:Item id="settingsQuarter4" key="4" text="Q4" />
+                    </Select>
+                </VBox>
+                <VBox id="settingsAllowanceField">
+                    <Label id="settingsAllowanceLabel" text="{i18n>settings.days}" labelFor="settingsAllowance" required="true" />
+                    <Input id="settingsAllowance" type="Number" value="{settingsForm>/days}" />
+                </VBox>
+            </VBox>
+        </VBox>
+        <beginButton><Button id="saveSettingsEntry" text="{i18n>hrAbsences.save}" type="Emphasized" press=".onSave" /></beginButton>
+        <endButton><Button id="cancelSettingsEntry" text="{i18n>cancel}" press=".onCancel" /></endButton>
+    </Dialog>
+</core:FragmentDefinition>

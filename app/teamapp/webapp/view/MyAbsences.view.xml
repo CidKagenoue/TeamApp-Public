@@ -1,0 +1,214 @@
+<mvc:View
+    controllerName="teamapp.teamapp.controller.MyAbsences"
+    xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core" xmlns:unified="sap.ui.unified"
+    xmlns="sap.m">
+
+    <Page id="page" class="absencePage" title="{i18n>menuMyAbsences}"
+        showFooter="{= %{view>/narrow} &amp;&amp; !%{view>/error} }">
+        <VBox id="absenceWorkspace" class="absenceWorkspace" fitContainer="true">
+            <MessageStrip id="loadErrorStrip"
+                class="sapUiSmallMargin"
+                type="Error"
+                showIcon="true"
+                text="{i18n>myAbsences.loadError}"
+                visible="{view>/error}">
+                <link>
+                    <Link id="retryLink" text="{i18n>myAbsences.tryAgain}" press=".onRetry" />
+                </link>
+            </MessageStrip>
+
+            <HBox id="absenceControls" class="absenceControls" alignItems="Center" justifyContent="SpaceBetween"
+                wrap="Wrap" visible="{= !%{view>/error} }">
+                <HBox id="displayModeToolbar" class="absenceViewSwitcher" alignItems="Center">
+                    <ToggleButton id="listMode" icon="sap-icon://list" text="{i18n>myAbsences.listView}"
+                        pressed="{= %{view>/displayMode} === 'LIST' }" press=".onDisplayModeChange('LIST')" />
+                    <ToggleButton id="calendarMode" icon="sap-icon://calendar" text="{i18n>myAbsences.calendarView}"
+                        pressed="{= %{view>/displayMode} === 'CALENDAR' }" press=".onDisplayModeChange('CALENDAR')" />
+                </HBox>
+                <HBox id="absenceFilterActions" class="absenceFilterActions" alignItems="Center" wrap="Wrap">
+                    <HBox id="absenceFilter" class="absenceStatusFilter" alignItems="Center"
+                        visible="{= %{view>/absenceCount} > 0 }">
+                        <Label id="absenceStatusLabel" text="{i18n>myAbsences.colStatus}" labelFor="absenceStatusSelect" />
+                        <Select id="absenceStatusSelect" width="100%" selectedKey="{view>/filterKey}"
+                            change=".onStatusFilterChange" items="{view>/statusOptions}">
+                            <layoutData><FlexItemData growFactor="1" baseSize="0%" minWidth="0" /></layoutData>
+                            <core:Item id="absenceStatusOption" key="{view>key}" text="{view>text}" />
+                        </Select>
+                    </HBox>
+                    <Button id="absenceSortButton" icon="sap-icon://sort" text="{i18n>myAbsences.sort}"
+                        visible="{= %{view>/displayMode} === 'LIST' &amp;&amp; %{view>/absenceCount} > 0 }"
+                        tooltip="{ parts: ['view>/sort/path', 'view>/sort/descending'], formatter: '.formatSortInfo' }"
+                        press=".onOpenSortDialog" />
+                    <Button id="requestAbsenceButton" text="{i18n>requestAbsence}" icon="sap-icon://add"
+                        type="Emphasized" visible="{= !%{view>/narrow} }" press=".onRequestAbsence" />
+                </HBox>
+            </HBox>
+
+            <VBox id="yearSections" class="absenceYears" items="{absences>/}" busy="{view>/loading}"
+                visible="{= %{view>/displayMode} === 'LIST' &amp;&amp; !%{view>/error} &amp;&amp; (!%{view>/loaded} || %{view>/absenceCount} > 0) }">
+                <Panel id="absenceYear" class="absenceYear" headerText="{absences>year}" expandable="true"
+                    expanded="{absences>expanded}" visible="{absences>matchesFilter}">
+                    <List
+                        id="absenceList"
+                        class="absenceMobileList"
+                        showSeparators="None"
+                        noDataText="{i18n>myAbsences.noFilteredResults}"
+                        visible="{view>/narrow}"
+                        growing="true" growingThreshold="20"
+                        items="{absences>items}" itemPress=".onAbsencePress">
+                        <CustomListItem id="mobileAbsenceItem" class="absenceMobileItem" type="Navigation"
+                            highlight="{= %{absences>unread} ? 'Information' : 'None' }"
+                            highlightText="{= %{absences>unread} ? %{i18n>myAbsences.unread} : '' }">
+                            <VBox id="mobileAbsenceCard" class="absenceMobileCard">
+                                <HBox id="mobileAbsenceHeading" class="absenceMobileHeading"
+                                    alignItems="Start" justifyContent="SpaceBetween">
+                                    <Title id="mobileAbsenceType" text="{= ${absences>type/name} || ${i18n>myAbsences.typeNotSet} }"
+                                        level="H3" wrapping="true" />
+                                    <Text id="mobileAbsenceUnread" class="absenceMobileUnread"
+                                        text="{i18n>myAbsences.unread}" visible="{absences>unread}" />
+                                </HBox>
+                                <Text id="mobileAbsencePeriod" class="absenceMobilePeriod" text="{
+                                    parts: ['absences>startDate', 'absences>endDate', 'absences>startDayPart_code', 'absences>endDayPart_code'],
+                                    useRawValues: true,
+                                    formatter: '.formatPeriod'
+                                }" />
+                                <HBox id="mobileAbsenceFacts" class="absenceMobileFacts" wrap="Wrap"
+                                    alignItems="Center" justifyContent="SpaceBetween">
+                                    <ObjectStatus id="mobileAbsenceStatus" inverted="true"
+                                        text="{= %{absences>changeKind} ? %{i18n>myAbsences.changePending} : %{absences>status/name} }"
+                                        state="{path: 'absences>displayStatus', formatter: '.formatState'}"
+                                        icon="{path: 'absences>displayStatus', formatter: '.formatIcon'}" />
+                                    <Text id="mobileAbsenceDays" class="absenceMobileDays"
+                                        text="{path: 'absences>days', targetType: 'any', formatter: '.formatDays'}" />
+                                </HBox>
+                                <HBox id="mobileAbsenceNotes" class="absenceMobileNotes" wrap="Wrap"
+                                    visible="{= %{absences>changeRejected} || !!%{absences>registeredBy_ID} }">
+                                    <ObjectStatus id="mobileAbsenceChangeRejected"
+                                        visible="{absences>changeRejected}"
+                                        text="{i18n>hrAbsences.changeRejected}"
+                                        icon="sap-icon://decline"
+                                        state="Error" />
+                                    <ObjectStatus id="mobileAbsenceRegisteredBy"
+                                        visible="{= !!${absences>registeredBy_ID} }"
+                                        text="{i18n>myAbsences.registeredByLead}"
+                                        icon="sap-icon://employee"
+                                        state="Information" />
+                                </HBox>
+                            </VBox>
+                        </CustomListItem>
+                    </List>
+                    <Table id="absenceTable"
+                        items="{absences>items}"
+                        width="100%" fixedLayout="true" autoPopinMode="true"
+                        visible="{= !%{view>/narrow} }"
+                        noDataText="{i18n>myAbsences.noFilteredResults}"
+                        itemPress=".onAbsencePress">
+                        <columns>
+                            <Column id="colType"><Text id="colTypeText" text="{i18n>myAbsences.colType}" /></Column>
+                            <Column id="colPeriod" importance="High"><Text id="colPeriodText" text="{i18n>myAbsences.colPeriod}" /></Column>
+                            <Column id="colDays" hAlign="End" importance="Low"><Text id="colDaysText" text="{i18n>myAbsences.colDays}" /></Column>
+                            <Column id="colStatus" importance="High"><Text id="colStatusText" text="{i18n>myAbsences.colStatus}" /></Column>
+                            <Column id="colSubmitted" importance="Low"><Text id="colSubmittedText" text="{i18n>myAbsences.colSubmitted}" /></Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem id="absenceRow" type="Navigation"
+                                highlight="{= %{absences>unread} ? 'Information' : 'None' }"
+                                highlightText="{= %{absences>unread} ? %{i18n>myAbsences.unread} : '' }">
+                                <cells>
+                                    <Text id="cellType" text="{= ${absences>type/name} || ${i18n>myAbsences.typeNotSet} }" />
+                                    <Text id="cellPeriod" text="{
+                                        parts: ['absences>startDate', 'absences>endDate', 'absences>startDayPart_code', 'absences>endDayPart_code'],
+                                        useRawValues: true,
+                                        formatter: '.formatPeriod'
+                                    }" />
+                                    <Text id="cellDays" text="{path: 'absences>days', targetType: 'any', formatter: '.formatDays'}" />
+                                    <VBox id="cellStatusBox">
+                                        <ObjectStatus id="cellStatus"
+                                            text="{= %{absences>changeKind} ? %{i18n>myAbsences.changePending} : %{absences>status/name} }"
+                                            state="{path: 'absences>displayStatus', formatter: '.formatState'}"
+                                            icon="{path: 'absences>displayStatus', formatter: '.formatIcon'}" />
+                                        <ObjectStatus id="cellChangeRejected"
+                                            visible="{absences>changeRejected}"
+                                            text="{i18n>hrAbsences.changeRejected}"
+                                            icon="sap-icon://decline"
+                                            state="Error" />
+                                        <ObjectStatus id="cellRegisteredBy"
+                                            visible="{= !!${absences>registeredBy_ID} }"
+                                            text="{i18n>myAbsences.registeredByLead}"
+                                            icon="sap-icon://employee"
+                                            state="Information" />
+                                        <!-- Geen "Complete"-knop meer in het overzicht: klik op de rij, de detaildialoog heeft de actie -->
+                                    </VBox>
+                                    <Text id="cellSubmitted" text="{path: 'absences>createdAt', formatter: '.formatSubmitted'}" />
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </Panel>
+            </VBox>
+            <VBox id="agendaFrame" class="absenceAgendaFrame" busy="{view>/loading}"
+                visible="{= %{view>/displayMode} === 'CALENDAR' &amp;&amp; !%{view>/error} }">
+                <layoutData>
+                    <FlexItemData growFactor="{= %{view>/narrow} ? 0 : 1 }" baseSize="{= %{view>/narrow} ? 'auto' : '0%' }" />
+                </layoutData>
+                <SinglePlanningCalendar id="absenceCalendar" class="absenceAgenda"
+                    selectedView="absenceMonthView" firstDayOfWeek="{= %{view>/narrow} ? 1 : -1 }"
+                    appointments="{view>/appointments}"
+                    appointmentSelect=".onCalendarAppointmentSelect" cellPress=".onCalendarDatePress"
+                    moreLinkPress=".onCalendarMorePress" startDateChange=".onCalendarMonthChange">
+                    <views>
+                        <SinglePlanningCalendarMonthView id="absenceMonthView" key="MONTH" title="{i18n>myAbsences.monthView}" />
+                    </views>
+                    <selectedDates>
+                        <unified:DateRange id="agendaSelectedDate" startDate="{= %{view>/narrow} ? %{view>/calendarDay} : null }" />
+                    </selectedDates>
+                    <appointments>
+                        <unified:CalendarAppointment id="absenceAppointment" key="{view>id}"
+                            title="{= %{view>/narrow} ? %{view>phoneTitle} : %{view>title} }"
+                            text="{view>description}" tooltip="{view>calendarTooltip}"
+                            startDate="{view>start}" endDate="{view>end}" type="{view>calendarType}" />
+                    </appointments>
+                </SinglePlanningCalendar>
+            </VBox>
+            <VBox id="mobileAgenda" class="absencePhoneAgenda" busy="{view>/loading}"
+                visible="{= %{view>/narrow} &amp;&amp; %{view>/displayMode} === 'CALENDAR' &amp;&amp; !%{view>/error} }">
+                <Title id="mobileAgendaDayTitle" class="absencePhoneDayHeading" level="H2" wrapping="true"
+                    text="{path: 'view>/calendarDay', formatter: '.formatCalendarDay'}" />
+                <List id="mobileAgendaDayList" class="absenceMobileList absencePhoneDayList" showSeparators="None"
+                    ariaLabelledBy="mobileAgendaDayTitle" items="{path: 'view>/dayAppointments', templateShareable: false}"
+                    noDataText="{= %{view>/filterKey} === 'ALL' ? %{i18n>myAbsences.noAbsencesOnDay} : %{i18n>myAbsences.noFilteredResults} }"
+                    itemPress=".onDayAppointmentPress">
+                    <CustomListItem id="mobileDayAppointment" class="absenceMobileItem" type="Navigation">
+                        <VBox id="mobileDayCard" class="absenceMobileCard">
+                            <Title id="mobileDayAbsenceType" text="{view>title}" level="H3" wrapping="true" />
+                            <Text id="mobileDayAbsencePeriod" class="absenceMobilePeriod" text="{
+                                parts: ['view>absence/startDate', 'view>absence/endDate', 'view>absence/startDayPart_code', 'view>absence/endDayPart_code'],
+                                useRawValues: true,
+                                formatter: '.formatPeriod'
+                            }" />
+                            <ObjectStatus id="mobileDayAbsenceStatus" inverted="true"
+                                text="{view>description}"
+                                state="{path: 'view>absence/displayStatus', formatter: '.formatState'}"
+                                icon="{path: 'view>absence/displayStatus', formatter: '.formatIcon'}" />
+                        </VBox>
+                    </CustomListItem>
+                </List>
+            </VBox>
+            <IllustratedMessage id="emptyFilter" description="{i18n>myAbsences.noFilteredResults}"
+                visible="{= %{view>/displayMode} === 'LIST' &amp;&amp; %{view>/loaded} &amp;&amp; !%{view>/error} &amp;&amp; %{view>/absenceCount} > 0 &amp;&amp; !%{view>/hasFilteredResults} }" />
+
+            <IllustratedMessage id="emptyState"
+                illustrationType="sapIllus-NoEntries"
+                title="{i18n>myAbsences.emptyTitle}"
+                description="{i18n>myAbsences.emptyDescription}"
+                visible="{= %{view>/displayMode} === 'LIST' &amp;&amp; !${view>/error} &amp;&amp; ${view>/loaded} &amp;&amp; ${view>/absenceCount} === 0 }">
+            </IllustratedMessage>
+        </VBox>
+        <footer>
+            <Toolbar id="mobileAbsenceFooter" class="absenceMobileFooter">
+                <Button id="mobileRequestAbsenceButton" text="{i18n>requestAbsence}" icon="sap-icon://add"
+                    width="100%" type="Emphasized" press=".onRequestAbsence" />
+            </Toolbar>
+        </footer>
+    </Page>
+</mvc:View>

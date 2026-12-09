@@ -1,0 +1,96 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+    <Dialog id="projectEditor" contentWidth="48rem" stretchOnPhone="true" busy="{draft>/busy}"
+        title="{= ${draft>/projectID} ? ${i18n>projectEdit} : ${i18n>projectNew} }">
+        <VBox id="projectEditorFields" class="projectDialogContent">
+            <!-- Gesloten project: alles alleen-lezen behalve Status; een andere status kiezen heropent het (live) -->
+            <MessageStrip id="projectEditorClosed" type="Information" showIcon="true" text="{i18n>projectClosedReadOnly}"
+                visible="{= !${draft>/editable} }" />
+            <MessageStrip id="projectEditorError" type="Error" showIcon="true" text="{draft>/error}" visible="{= !!${draft>/error} }" />
+            <VBox id="editProjectNameField">
+                <Label id="editProjectNameLabel" text="{i18n>projectName}" labelFor="editProjectName" required="true" />
+                <Input id="editProjectName" value="{draft>/name}" maxLength="100" enabled="{draft>/editable}" />
+            </VBox>
+            <VBox id="editProjectDescriptionField">
+                <Label id="editProjectDescriptionLabel" text="{i18n>projectDescription}" labelFor="editProjectDescription" />
+                <TextArea id="editProjectDescription" value="{draft>/description}" rows="2" maxLength="1000" width="100%"
+                    enabled="{draft>/editable}" />
+            </VBox>
+            <VBox id="editProjectTypeField" class="projectFormField">
+                <Label id="editProjectTypeLabel" text="{i18n>projectType}" labelFor="editProjectType" required="true" />
+                <Select id="editProjectType" selectedKey="{draft>/projectType}" enabled="{= !%{draft>/projectID} &amp;&amp; %{draft>/editable} }"
+                    change=".onProjectTypeChange" width="100%">
+                    <core:Item id="projectTypeFixedPrice" key="FIXED_PRICE" text="{i18n>projectTypeFixedPrice}" />
+                    <core:Item id="projectTypeTimeAndMaterial" key="TIME_AND_MATERIAL" text="{i18n>projectTypeTimeAndMaterial}" />
+                </Select>
+            </VBox>
+            <HBox id="editProjectDates" wrap="Wrap" class="projectFormRow">
+                <VBox id="editProjectStartField" class="projectFormField">
+                    <Label id="editProjectStartLabel" text="{i18n>projectStart}" labelFor="editProjectStart" required="true" />
+                    <DatePicker id="editProjectStart" value="{draft>/startDate}" valueFormat="yyyy-MM-dd" width="100%"
+                        enabled="{draft>/editable}" />
+                </VBox>
+                <VBox id="editProjectEndField" class="projectFormField">
+                    <Label id="editProjectEndLabel" labelFor="editProjectEnd"
+                        text="{= ${draft>/projectType} === 'TIME_AND_MATERIAL' ? ${i18n>projectTargetDate} : ${i18n>projectEndDate} }"
+                        required="{= ${draft>/projectType} !== 'TIME_AND_MATERIAL' }" />
+                    <DatePicker id="editProjectEnd" value="{draft>/endDate}" valueFormat="yyyy-MM-dd" width="100%"
+                        enabled="{draft>/editable}" />
+                </VBox>
+            </HBox>
+            <HBox id="editProjectOptions" wrap="Wrap" class="projectFormRow">
+                <VBox id="editProjectStatusField" class="projectFormField">
+                    <Label id="editProjectStatusLabel" text="{i18n>projectStatus}" labelFor="editProjectStatus" />
+                    <Select id="editProjectStatus" selectedKey="{draft>/status}" width="100%" change=".onProjectStatusChange">
+                        <core:Item id="projectStatusPlanned" key="PLANNED" text="{i18n>projectStatusPLANNED}" />
+                        <core:Item id="projectStatusActive" key="ACTIVE" text="{i18n>projectStatusACTIVE}" />
+                        <core:Item id="projectStatusClosed" key="CLOSED" text="{i18n>projectStatusCLOSED}" />
+                    </Select>
+                </VBox>
+            </HBox>
+            <List id="editProjectRequirements" items="{draft>/requirements}" noDataText="{i18n>projectNoRequirements}">
+                <headerToolbar>
+                    <OverflowToolbar id="editorRolesToolbar">
+                        <Title id="editorRolesTitle" text="{i18n>projectRequirements}" level="H2" />
+                        <ToolbarSpacer id="editorRolesSpacer" />
+                        <Button id="addRequirementBtn" text="{i18n>projectAddRole}" icon="sap-icon://add" press=".onAddRequirement"
+                            enabled="{draft>/editable}" />
+                    </OverflowToolbar>
+                </headerToolbar>
+                <items>
+                    <CustomListItem id="editRequirement">
+                        <HBox id="editRequirementFields" alignItems="End" wrap="Wrap" class="projectFormRow projectRequirementFields">
+                            <VBox id="editRequirementRoleField" class="projectFormField">
+                                <Label id="editRequirementRoleLabel" text="{i18n>projectRole}" labelFor="editRequirementRole" required="true" />
+                                <Select id="editRequirementRole" width="100%" forceSelection="false" selectedKey="{draft>roleCode}"
+                                    enabled="{draft>/editable}" visible="{= !${draft>isLead} }"
+                                    items="{path: 'pr>/roles', templateShareable: false}">
+                                    <core:Item id="editRequirementRoleOption" key="{pr>code}" text="{pr>name}" />
+                                </Select>
+                                <!-- Project lead: vaste rol, niet te verwijderen (elk project heeft er één) -->
+                                <Input id="editRequirementLeadRole" value="{draft>roleName}" editable="false" enabled="{draft>/editable}"
+                                    width="100%" visible="{= !!${draft>isLead} }" />
+                            </VBox>
+                            <VBox id="editRequirementHoursField" class="projectNumberField">
+                                <Label id="editRequirementHoursLabel" labelFor="editRequirementHours" required="true"
+                                    text="{= ${draft>/projectType} === 'TIME_AND_MATERIAL' ? ${i18n>projectDaysPerWeek} : ${i18n>projectHours} }" />
+                                <Input id="editRequirementHours" value="{draft>estimate}" type="Number" width="100%" enabled="{draft>/editable}"
+                                    placeholder="{= ${draft>isLead} ? ${i18n>projectLeadEstimateDefault} : '' }" />
+                            </VBox>
+                            <VBox id="editRequirementNotesField" class="projectFormField">
+                                <Label id="editRequirementNotesLabel" text="{i18n>projectSkillsNotes}" labelFor="editRequirementNotes" />
+                                <Input id="editRequirementNotes" value="{draft>notes}" maxLength="500" width="100%" enabled="{draft>/editable}" />
+                            </VBox>
+                            <Button id="removeRequirementBtn" icon="sap-icon://less" type="Transparent"
+                                tooltip="{i18n>projectRemoveRole}" press=".onRemoveRequirement" enabled="{draft>/editable}"
+                                visible="{= !${draft>isLead} }" />
+                        </HBox>
+                    </CustomListItem>
+                </items>
+            </List>
+        </VBox>
+        <beginButton><Button id="projectEditorSave" text="{i18n>projectSave}" type="Emphasized" press=".onSaveProject"
+            visible="{draft>/editable}" /></beginButton>
+        <endButton><Button id="projectEditorCancel" text="{= ${draft>/editable} ? ${i18n>cancel} : ${i18n>projectClose} }"
+            press=".onCloseEditor" /></endButton>
+    </Dialog>
+</core:FragmentDefinition>

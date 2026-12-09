@@ -1,0 +1,8 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+    <SelectDialog id="hrEmployeePicker" title="{i18n>hrAbsences.chooseEmployee}"
+        search=".onSearchEmployee" confirm=".onEmployeeSelected" noDataText="{i18n>hrAbsences.noEmployees}"
+        items="{path: '/Employees', parameters: {$select: 'ID,firstName,lastName,userId', $orderby: 'lastName,firstName,ID'}}">
+        <StandardListItem id="hrEmployeeOption" description="{userId}"
+            title="{parts: ['firstName', 'lastName', 'userId'], formatter: '.formatName'}" />
+    </SelectDialog>
+</core:FragmentDefinition>

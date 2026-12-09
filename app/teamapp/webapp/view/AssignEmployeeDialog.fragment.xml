@@ -1,0 +1,88 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Dialog id="assignDialog" title="{i18n>assignTitle}" contentWidth="36rem">
+        <content>
+            <VBox id="assignForm" class="sapUiSmallMargin">
+                <Label id="assignEmployeeLabel" text="{i18n>assignmentEmployee}" required="true" labelFor="assignEmployeeSelect" />
+                <Select id="assignEmployeeSelect"
+                    width="100%"
+                    forceSelection="false"
+                    selectedKey="{assignForm>/employeeId}"
+                    change=".onPreviewInputChange"
+                    items="{employees>/}">
+                    <core:Item id="assignEmployeeItem" key="{employees>ID}" text="{employees>name}" />
+                </Select>
+
+                <Label id="assignStartLabel" text="{i18n>teamStartDate}" required="true" labelFor="assignStartInput" class="sapUiSmallMarginTop" />
+                <DatePicker id="assignStartInput" value="{assignForm>/startDate}" valueFormat="yyyy-MM-dd" displayFormat="medium" change=".onPreviewInputChange" />
+
+                <Label id="assignEndLabel" text="{i18n>teamEndDate}" required="true" labelFor="assignEndInput" class="sapUiSmallMarginTop" />
+                <DatePicker id="assignEndInput" value="{assignForm>/endDate}" valueFormat="yyyy-MM-dd" displayFormat="medium" change=".onPreviewInputChange" />
+
+                <Label id="assignDaysLabel" text="{i18n>assignmentDays}" required="true" class="sapUiSmallMarginTop" />
+                <HBox id="assignDaysBox" wrap="Wrap">
+                    <CheckBox id="assignMon" text="{i18n>dayMon}" selected="{assignForm>/mon}" select=".onPreviewInputChange" />
+                    <CheckBox id="assignTue" text="{i18n>dayTue}" selected="{assignForm>/tue}" select=".onPreviewInputChange" />
+                    <CheckBox id="assignWed" text="{i18n>dayWed}" selected="{assignForm>/wed}" select=".onPreviewInputChange" />
+                    <CheckBox id="assignThu" text="{i18n>dayThu}" selected="{assignForm>/thu}" select=".onPreviewInputChange" />
+                    <CheckBox id="assignFri" text="{i18n>dayFri}" selected="{assignForm>/fri}" select=".onPreviewInputChange" />
+                </HBox>
+
+                <BusyIndicator id="assignPreviewBusy" visible="{= !!${preview>/loading} }" class="sapUiSmallMarginTop" />
+
+                <MessageStrip id="assignPreviewError"
+                    visible="{= !!${preview>/error} }"
+                    type="Error"
+                    showIcon="true"
+                    text="{i18n>availabilityCheckFailed}"
+                    class="sapUiSmallMarginTop" />
+
+                <MessageStrip id="assignPreviewWarning"
+                    visible="{= !!${preview>/hasConflicts} }"
+                    type="Warning"
+                    showIcon="true"
+                    text="{path: 'preview>/conflicts', formatter: '.formatConflictText'}"
+                    class="sapUiSmallMarginTop" />
+
+                <Table id="assignPreviewTable"
+                    visible="{= !!${preview>/hasItems} }"
+                    headerText="{i18n>availabilityPreview}"
+                    items="{preview>/items}"
+                    growing="true"
+                    growingThreshold="10"
+                    class="sapUiSmallMarginTop">
+                    <columns>
+                        <Column id="pvColDate"><Text id="pvColDateText" text="{i18n>previewDate}" /></Column>
+                        <Column id="pvColAm"><Text id="pvColAmText" text="{i18n>previewMorning}" /></Column>
+                        <Column id="pvColPm"><Text id="pvColPmText" text="{i18n>previewAfternoon}" /></Column>
+                        <Column id="pvColOther" minScreenWidth="Tablet" demandPopin="true"><Text id="pvColOtherText" text="{i18n>previewOtherProjects}" /></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem id="pvRow">
+                            <cells>
+                                <Text id="pvDate" text="{parts: ['preview>weekday', 'preview>date'], formatter: '.formatPreviewDay'}" />
+                                <ObjectStatus id="pvAm"
+                                    text="{path: 'preview>am', formatter: '.formatAvailText'}"
+                                    state="{path: 'preview>am', formatter: '.formatAvailState'}"
+                                    icon="{path: 'preview>am', formatter: '.formatAvailIcon'}" />
+                                <ObjectStatus id="pvPm"
+                                    text="{path: 'preview>pm', formatter: '.formatAvailText'}"
+                                    state="{path: 'preview>pm', formatter: '.formatAvailState'}"
+                                    icon="{path: 'preview>pm', formatter: '.formatAvailIcon'}" />
+                                <Text id="pvOther" text="{path: 'preview>overlaps', formatter: '.formatOverlaps'}" />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+        </content>
+        <beginButton>
+            <Button id="saveAssignmentButton" text="{i18n>save}" type="Emphasized" press=".onSaveAssignment" />
+        </beginButton>
+        <endButton>
+            <Button id="cancelAssignmentButton" text="{i18n>cancel}" press=".onCancelAssignment" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,52 @@
+<mvc:View controllerName="teamapp.teamapp.controller.App"
+    displayBlock="true"
+    height="100%"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:tnt="sap.tnt">
+
+    <tnt:ToolPage id="toolPage" sideExpanded="true">
+        <tnt:header>
+            <tnt:ToolHeader id="toolHeader"
+                visible="{= ${session>/state} !== 'unauthenticated' }">
+                <Button id="menuToggleButton"
+                    icon="sap-icon://menu2"
+                    type="Transparent"
+                    tooltip="{i18n>menuToggle}"
+                    press=".onToggleMenu" />
+                <Title id="appHeaderTitle" text="{i18n>appTitle}" />
+                <ToolbarSpacer id="appHeaderSpacer" />
+                <Text id="userName" text="{session>/displayName}" />
+            </tnt:ToolHeader>
+        </tnt:header>
+
+        <tnt:sideContent>
+            <tnt:SideNavigation id="sideNav" itemSelect=".onItemSelect">
+                <tnt:NavigationList id="menuList" items="{menu>/items}">
+                    <tnt:NavigationListItem id="menuItem"
+                        text="{menu>text}"
+                        icon="{menu>icon}"
+                        key="{menu>key}" />
+                </tnt:NavigationList>
+                <tnt:fixedItem>
+                    <tnt:NavigationList id="fixedList">
+                        <tnt:NavigationListItem id="signInItem"
+                            visible="{= ${session>/state} === 'unauthenticated' }"
+                            text="{i18n>menuSignIn}"
+                            icon="sap-icon://log"
+                            key="signIn" />
+                        <tnt:NavigationListItem id="signOutItem"
+                            visible="{session>/loggedIn}"
+                            text="{i18n>menuSignOut}"
+                            icon="sap-icon://log"
+                            key="signOut" />
+                    </tnt:NavigationList>
+                </tnt:fixedItem>
+            </tnt:SideNavigation>
+        </tnt:sideContent>
+
+        <tnt:mainContents>
+            <App id="app" />
+        </tnt:mainContents>
+    </tnt:ToolPage>
+</mvc:View>

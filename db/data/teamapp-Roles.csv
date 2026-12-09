@@ -1,0 +1,5 @@
+code,name,descr
+EMPLOYEE,Employee,Employee who manages their own absences
+LEAD,Lead Employee,Team or project lead
+HR,HR,Approves absences and manages employees
+ADMIN,Admin,"Manages users, roles and permissions"

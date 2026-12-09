@@ -1,0 +1,88 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Dialog id="requestAbsenceDialog"
+        title="{= ${form>/changeKind} ? ${i18n>myAbsences.requestChange} : ${form>/editId} ? ${i18n>myAbsences.editRequest} : ${form>/completeId} ? ${i18n>completeAbsenceTitle} : ${i18n>requestAbsenceTitle} }"
+        contentWidth="24rem" stretch="{view>/narrow}" busy="{form>/saving}">
+        <content>
+            <VBox id="formBox" class="sapUiSmallMargin">
+                <MessageStrip id="completeHint"
+                    visible="{= !!${form>/completeId} }"
+                    text="{i18n>completeAbsenceHint}"
+                    type="Information"
+                    showIcon="true"
+                    class="sapUiSmallMarginBottom" />
+                <Label id="typeLabel" text="{i18n>absenceType}" required="true" labelFor="typeSelect" visible="{= !${form>/editId} }" />
+                <Select id="typeSelect"
+                    width="100%"
+                    visible="{= !${form>/editId} }"
+                    forceSelection="false"
+                    selectedKey="{form>/type}"
+                    change=".onTypeChange"
+                    items="{absenceTypes>/}">
+                    <core:Item id="typeItem" key="{absenceTypes>code}" text="{absenceTypes>name}" />
+                </Select>
+
+                <Label id="startLabel" text="{i18n>startDate}" required="true" labelFor="startDate" class="sapUiSmallMarginTop" />
+                <DatePicker id="startDate"
+                    width="100%"
+                    editable="{= !${form>/completeId} }"
+                    value="{form>/startDate}"
+                    valueFormat="yyyy-MM-dd"
+                    displayFormat="medium" />
+
+                <Label id="requestStartPartLabel" text="{i18n>myAbsences.firstDay}" labelFor="requestStartPart"
+                    class="sapUiSmallMarginTop" />
+                <Select id="requestStartPart" width="100%" selectedKey="{form>/startDayPart}">
+                    <core:Item id="requestStartFull" key="FULL" text="{i18n>myAbsences.fullDay}" />
+                    <core:Item id="requestStartPm" key="PM" text="{i18n>partPM}" />
+                </Select>
+                <Label id="endLabel" text="{i18n>endDate}" required="true" labelFor="endDate" class="sapUiSmallMarginTop" />
+                <DatePicker id="endDate"
+                    width="100%"
+                    value="{form>/endDate}"
+                    valueFormat="yyyy-MM-dd"
+                    displayFormat="medium" />
+                <Label id="requestEndPartLabel" text="{i18n>myAbsences.lastDay}" labelFor="requestEndPart" class="sapUiSmallMarginTop" />
+                <Select id="requestEndPart" width="100%" selectedKey="{form>/endDayPart}">
+                    <core:Item id="requestEndFull" key="FULL" text="{i18n>myAbsences.fullDay}" />
+                    <core:Item id="requestEndAm" key="AM" text="{i18n>partAM}" />
+                </Select>
+                <Label id="commentLabel" text="{i18n>absenceComment}" labelFor="commentInput" class="sapUiSmallMarginTop"
+                    visible="{= !${form>/changeKind} }" />
+                <TextArea id="commentInput" width="100%" value="{form>/comment}" maxLength="500" growing="true"
+                    visible="{= !${form>/changeKind} }" />
+
+                <VBox id="certificateBox" visible="{= !${form>/editId} &amp;&amp; !!${form>/attachmentAllowed} }">
+                    <Label id="certificateLabel" text="{i18n>medicalCertificate}" class="sapUiSmallMarginTop" />
+                    <Text id="attachmentHint" text="{i18n>attachmentHint}" />
+                    <ObjectStatus id="attachmentItem"
+                        visible="{= !!${form>/attachmentName} }"
+                        text="{form>/attachmentName}"
+                        icon="sap-icon://document"
+                        class="sapUiTinyMarginTop" />
+                    <Button id="chooseFileButton"
+                        text="{i18n>chooseFile}"
+                        icon="sap-icon://attachment"
+                        width="100%"
+                        class="sapUiTinyMarginTop"
+                        press=".onChooseFile" />
+                    <Button id="removeAttachmentButton"
+                        visible="{= !!${form>/attachmentName} }"
+                        text="{i18n>removeAttachment}"
+                        icon="sap-icon://decline"
+                        type="Transparent"
+                        press=".onRemoveAttachment" />
+                </VBox>
+            </VBox>
+        </content>
+        <beginButton>
+            <Button id="submitButton" text="{= ${form>/editId} ? ${i18n>myAbsences.saveChange} : ${form>/completeId} ? ${i18n>completeAbsenceSubmit} : ${i18n>submitAbsence} }"
+                enabled="{= !${form>/saving} }" type="Emphasized" press=".onSubmitAbsence" />
+        </beginButton>
+        <endButton>
+            <Button id="cancelButton" text="{i18n>cancel}" press=".onCancelAbsence" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

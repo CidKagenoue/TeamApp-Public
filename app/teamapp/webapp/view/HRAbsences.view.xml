@@ -1,0 +1,129 @@
+<mvc:View controllerName="teamapp.teamapp.controller.HRAbsences" displayBlock="true"
+    xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+    <NavContainer id="hrAbsenceNavigation" defaultTransitionName="show">
+    <Page id="hrAbsencesPage" title="{i18n>hrAbsences.title}">
+        <headerContent>
+            <Button id="registerAbsence" icon="sap-icon://add" text="{i18n>hrAbsences.register}" type="Emphasized"
+                enabled="{= !%{hrForm>/saving} }" press=".onRegister" />
+        </headerContent>
+        <VBox id="worklist" class="hrAbsenceWorkspace">
+            <HBox id="absenceQueues" wrap="Wrap" class="hrAbsenceQueues">
+                <ToggleButton id="needsDecisionQueue" text="{worklist>/needsDecisionLabel}"
+                    pressed="{= %{worklist>/status} === 'NEEDS_DECISION' }" press=".onSelectQueue('NEEDS_DECISION')" />
+                <ToggleButton id="incompleteQueue" text="{worklist>/incompleteLabel}"
+                    pressed="{= %{worklist>/status} === 'INCOMPLETE' }" press=".onSelectQueue('INCOMPLETE')" />
+                <ToggleButton id="allAbsenceQueue" text="{i18n>hrAbsences.allAbsences}"
+                    pressed="{= %{worklist>/status} !== 'NEEDS_DECISION' &amp;&amp; %{worklist>/status} !== 'INCOMPLETE' }"
+                    press=".onSelectQueue('')" />
+            </HBox>
+            <OverflowToolbar id="worklistToolbar" class="hrAbsenceListToolbar">
+                <Title id="employeeHeading" level="H2" titleStyle="H4"
+                    text="{i18n>hrAbsences.worklist}" />
+                <ToolbarSpacer id="worklistSpacer" />
+                <ToggleButton id="toggleAbsenceFilters" icon="sap-icon://filter" text="{worklist>/filtersLabel}"
+                    type="Transparent" pressed="{= %{worklist>/filtersOpen} }" press=".onToggleFilters" />
+                <Button id="refreshHistory" icon="sap-icon://refresh" type="Transparent" tooltip="{i18n>hrAbsences.refresh}"
+                    press=".onRetryHistory" />
+            </OverflowToolbar>
+            <HBox id="absenceFilters" wrap="Wrap" alignItems="End" class="hrAbsenceFilters" visible="{worklist>/filtersOpen}">
+                <VBox id="employeeFilterBox" class="hrAbsenceFilterField">
+                    <Label id="employeeFilterLabel" text="{i18n>occEmployee}" labelFor="chooseEmployee" />
+                    <HBox id="employeeFilterActions">
+                        <Button id="chooseEmployee" icon="sap-icon://employee-lookup"
+                            text="{parts: ['worklist>/employee/firstName', 'worklist>/employee/lastName', 'worklist>/employee/userId', 'i18n>hrAbsences.allEmployees'], formatter: '.formatName'}"
+                            enabled="{= !%{hrForm>/saving} }" press=".onChooseEmployee" />
+                        <Button id="clearEmployee" icon="sap-icon://decline" type="Transparent" tooltip="{i18n>hrAbsences.clearEmployee}"
+                            visible="{= !!%{worklist>/employee/ID} }" press=".onClearEmployee" />
+                    </HBox>
+                </VBox>
+                <VBox id="statusFilterBox" class="hrAbsenceFilterField">
+                    <Label id="statusFilterLabel" text="{i18n>myAbsences.colStatus}" labelFor="filterStatus" />
+                    <Select id="filterStatus" width="100%" selectedKey="{worklist>/status}" change=".onStatusFilter">
+                        <core:Item id="filterAll" key="" text="{i18n>hrAbsences.allStatuses}" />
+                        <core:Item id="filterNeedsDecision" key="NEEDS_DECISION" text="{i18n>hrAbsences.needsDecision}" />
+                        <core:Item id="filterPending" key="PENDING" text="{i18n>myAbsences.tabPending}" />
+                        <core:Item id="filterChangePending" key="CHANGE_PENDING" text="{i18n>myAbsences.changePending}" />
+                        <core:Item id="filterIncomplete" key="INCOMPLETE" text="{i18n>myAbsences.tabIncomplete}" />
+                        <core:Item id="filterApproved" key="APPROVED" text="{i18n>myAbsences.tabApproved}" />
+                        <core:Item id="filterRejected" key="REJECTED" text="{i18n>myAbsences.tabRejected}" />
+                        <core:Item id="filterDraft" key="DRAFT" text="{i18n>myAbsences.tabDraft}" />
+                        <core:Item id="filterWithdrawn" key="WITHDRAWN" text="{i18n>hrAbsences.withdrawn}" />
+                        <core:Item id="filterCancelled" key="CANCELLED" text="{i18n>myAbsences.cancelled}" />
+                    </Select>
+                </VBox>
+                <VBox id="typeFilterBox" class="hrAbsenceFilterField">
+                    <Label id="typeFilterLabel" text="{i18n>myAbsences.colType}" labelFor="filterType" />
+                    <Select id="filterType" width="100%" selectedKey="{worklist>/type}" items="{worklist>/typeOptions}" change=".onTypeFilter">
+                        <core:Item id="filterTypeItem" key="{worklist>key}" text="{worklist>text}" />
+                    </Select>
+                </VBox>
+                <VBox id="periodFilterBox" class="hrAbsenceFilterField hrAbsencePeriodFilter">
+                    <Label id="periodFilterLabel" text="{i18n>myAbsences.colPeriod}" labelFor="filterPeriod" />
+                    <DateRangeSelection id="filterPeriod" width="100%" displayFormat="medium" change=".onPeriodFilter"
+                        valueStateText="{i18n>hrAbsences.datesRequired}" />
+                </VBox>
+                <Button id="clearAbsenceFilters" text="{i18n>hrAbsences.clearFilters}" type="Transparent"
+                    enabled="{= %{worklist>/filterCount} > 0 }" press=".onClearFilters" />
+            </HBox>
+            <MessageStrip id="historyError" class="sapUiSmallMarginTop" showIcon="true" type="Error"
+                text="{i18n>hrAbsences.historyLoadError}" visible="{worklist>/historyError}">
+                <link><Link id="retryHistory" text="{i18n>common.tryAgain}" press=".onRetryHistory" /></link>
+            </MessageStrip>
+            <Table id="employeeAbsences" growing="true" growingThreshold="12" ariaLabelledBy="employeeHeading"
+                class="hrAbsenceTable" popinLayout="GridSmall" itemPress=".onOpenRequest"
+                noDataText="{i18n>hrAbsences.noMatches}"
+                items="{
+                    path: '/HRAbsences', suspended: true,
+                    parameters: {
+                        $select: 'ID,employee_ID,startDate,endDate,startDayPart_code,endDayPart_code,knownUntil,type_code,status_code,modifiedAt,hrNote,rejectReason,changeKind,requestedStartDate,requestedEndDate,requestedStartDayPart,requestedEndDayPart',
+                        $expand: 'employee($select=ID,firstName,lastName,userId),type($select=code,name),status($select=code,name)',
+                        $orderby: 'startDate desc,ID asc'
+                    },
+                    events: {dataRequested: '.onHistoryRequested', dataReceived: '.onHistoryReceived'}
+                }">
+                <columns>
+                    <Column id="historyEmployeeColumn"><Text id="historyEmployeeLabel" text="{i18n>occEmployee}" /></Column>
+                    <Column id="historyPeriodColumn" minScreenWidth="Tablet" demandPopin="true" popinDisplay="Inline">
+                        <Text id="historyPeriodLabel" text="{i18n>myAbsences.colPeriod}" />
+                    </Column>
+                    <Column id="historyTypeColumn" minScreenWidth="Tablet" demandPopin="true" popinDisplay="Inline">
+                        <Text id="historyTypeLabel" text="{i18n>absenceType}" />
+                    </Column>
+                    <Column id="historyStatusColumn" width="9rem" minScreenWidth="Tablet" demandPopin="true" popinDisplay="Inline">
+                        <Text id="historyStatusLabel" text="{i18n>myAbsences.colStatus}" />
+                    </Column>
+                    <Column id="historyEditColumn" width="13.5rem" minScreenWidth="Tablet" demandPopin="true" popinDisplay="WithoutHeader">
+                        <Text id="historyActionsLabel" text="{i18n>hrAbsences.actions}" />
+                    </Column>
+                </columns>
+                <items>
+                    <ColumnListItem id="historyRow" type="Navigation">
+                        <cells>
+                            <ObjectIdentifier id="historyEmployee" title="{parts: ['employee/firstName', 'employee/lastName', 'employee/userId'], formatter: '.formatName'}" />
+                            <Text id="historyPeriod" text="{parts: ['startDate', 'endDate', 'startDayPart_code', 'endDayPart_code'], useRawValues: true, formatter: '.formatPeriod'}" />
+                            <Text id="historyType" text="{= %{type/name} || %{i18n>myAbsences.typeNotSet} }" />
+                            <ObjectStatus id="historyStatus" text="{= %{changeKind} ? %{i18n>myAbsences.changePending} : %{status/name} }"
+                                state="{parts: ['status_code', 'changeKind'], formatter: '.formatStatus'}"
+                                icon="{parts: ['status_code', 'changeKind'], formatter: '.formatStatusIcon'}" />
+                            <HBox id="historyActions" alignItems="Center" wrap="Wrap" class="hrAbsenceRowActions">
+                                <Button id="approveAbsence" icon="sap-icon://accept" type="Accept"
+                                    tooltip="{i18n>hrAbsences.approve}" press=".onApprove"
+                                    visible="{= %{status_code} === 'PENDING' || !!%{changeKind} }" enabled="{= !%{hrDecision>/saving} }" />
+                                <Button id="rejectAbsence" icon="sap-icon://decline" type="Reject"
+                                    tooltip="{i18n>hrAbsences.reject}" press=".onReject"
+                                    visible="{= %{status_code} === 'PENDING' || !!%{changeKind} }" enabled="{= !%{hrDecision>/saving} }" />
+                                <Button id="correctAbsence" text="{i18n>hrAbsences.correct}" type="Transparent" press=".onCorrect"
+                                    visible="{= !%{changeKind} &amp;&amp; (%{status_code} === 'APPROVED' || %{status_code} === 'PENDING' || %{status_code} === 'INCOMPLETE') }"
+                                    enabled="{= !%{hrForm>/saving} }" />
+                                <Button id="showChanges" icon="sap-icon://history" type="Transparent"
+                                    tooltip="{i18n>hrAbsences.history}" press=".onShowChanges" />
+                            </HBox>
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+        </VBox>
+    </Page>
+    <core:Fragment fragmentName="teamapp.teamapp.view.HRAbsenceDetail" type="XML" />
+    </NavContainer>
+</mvc:View>

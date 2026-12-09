@@ -1,0 +1,11 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+    <!-- Sorteren van de projectenlijst; keys = velden in pr>/items (zie SORT_LABELS in de controller) -->
+    <ViewSettingsDialog id="projectSortDialog" title="{i18n>projectSortTitle}" confirm=".onConfirmSort">
+        <sortItems>
+            <ViewSettingsItem id="projectSortName" key="name" text="{i18n>projectName}" />
+            <ViewSettingsItem id="projectSortType" key="sortType" text="{i18n>projectType}" />
+            <ViewSettingsItem id="projectSortDates" key="startDate" text="{i18n>projectSortStartDate}" />
+            <ViewSettingsItem id="projectSortStatus" key="sortStatus" text="{i18n>projectStatus}" />
+        </sortItems>
+    </ViewSettingsDialog>
+</core:FragmentDefinition>

@@ -1,0 +1,26 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Dialog id="createTeamDialog" title="{i18n>createTeamTitle}" contentWidth="24rem">
+        <content>
+            <VBox id="createTeamForm" class="sapUiSmallMargin">
+                <Label id="teamNameLabel" text="{i18n>teamNameLabel}" required="true" labelFor="teamNameInput" />
+                <Input id="teamNameInput" maxLength="100" liveChange=".onTeamNameChange" />
+
+                <Label id="teamStartLabel" text="{i18n>teamStartDate}" labelFor="teamStartInput" class="sapUiSmallMarginTop" />
+                <DatePicker id="teamStartInput" valueFormat="yyyy-MM-dd" displayFormat="medium" change=".onTeamDateChange" />
+
+                <Label id="teamEndLabel" text="{i18n>teamEndDate}" labelFor="teamEndInput" class="sapUiSmallMarginTop" />
+                <DatePicker id="teamEndInput" valueFormat="yyyy-MM-dd" displayFormat="medium" change=".onTeamDateChange" />
+
+            </VBox>
+        </content>
+        <beginButton>
+            <Button id="saveTeamButton" text="{i18n>save}" type="Emphasized" press=".onSaveTeam" />
+        </beginButton>
+        <endButton>
+            <Button id="cancelTeamButton" text="{i18n>cancel}" press=".onCancelTeam" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,133 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:unified="sap.ui.unified">
+    <Dialog id="projectAssignment" title="{= ${i18n>projectAddPerson} + ' · ' + ${booking>/roleName} }"
+        contentWidth="51rem" stretchOnPhone="true" busy="{booking>/busy}" beforeClose=".onBeforeAssignmentClose"
+        afterOpen=".onBookingOpened" initialFocus="bookingEmployee">
+        <VBox id="bookingFields" class="projectDialogContent projectBookingForm">
+            <MessageStrip id="bookingError" type="Error" showIcon="true" text="{booking>/error}"
+                visible="{= !!${booking>/error} }">
+                <link>
+                    <Link id="bookingRetry" text="{i18n>projectBookingRetry}" press=".onRetryBookingCheck" visible="{booking>/canCheck}" />
+                </link>
+            </MessageStrip>
+            <VBox id="bookingEmployeeField" class="projectBookingField">
+                <Label id="bookingEmployeeLabel" text="{i18n>projectQualifiedEmployee}" labelFor="bookingEmployee" required="true" />
+                <ComboBox id="bookingEmployee" width="100%" selectedKey="{booking>/employeeID}" items="{booking>/candidates}"
+                    placeholder="{i18n>projectBookingChooseEmployee}" change=".onBookingEmployeeChange" selectionChange=".onBookingEmployeeChange">
+                    <core:Item id="bookingEmployeeOption" key="{booking>ID}" text="{booking>label}" />
+                </ComboBox>
+                <ObjectStatus id="bookingEmployeeQualification" text="{booking>/selectedQualification}"
+                    visible="{= !!%{booking>/selectedQualification} }" />
+                <Text id="bookingNoCandidates" text="{i18n>projectNoCandidates}" visible="{= !${booking>/candidates/length} }" />
+                <Link id="bookingQualificationsLink" text="{i18n>projectOpenEmployeeRoles}" press=".onOpenEmployees" visible="{pr>/isHR}" />
+            </VBox>
+
+            <HBox id="bookingPlanner" wrap="Wrap" alignItems="Start" class="projectBookingPlanner" visible="{= !!${booking>/employeeID} }">
+                <VBox id="bookingCalendarPane" class="projectBookingCalendarPane">
+                    <HBox id="bookingCalendarToolbar" alignItems="Center" justifyContent="SpaceBetween">
+                        <Title id="bookingCalendarTitle" level="H4" text="{i18n>projectBookingWorkCalendar}" />
+                        <Button id="bookingClearDates" text="{i18n>projectBookingClearDates}" type="Transparent"
+                            enabled="{= !!${booking>/pickedDays/length} }" press=".onClearBookingDates" />
+                    </HBox>
+                    <Text id="bookingCalendarHint" class="projectMuted"
+                        text="{= ${booking>/isTimeAndMaterial} ? ${i18n>projectBookingDailyHint} : ${i18n>projectBookingSelectionHint} }" />
+                    <unified:Calendar id="bookingCalendar" width="100%" firstDayOfWeek="1" singleSelection="false"
+                        intervalSelection="false" minDate="{booking>/minDate}" maxDate="{booking>/maxDate}"
+                        legend="bookingLegend" ariaLabelledBy="bookingCalendarTitle bookingCalendarHint"
+                        select=".onBookingDateSelection" startDateChange=".onBookingMonthChange"
+                        disabledDates="{path: 'booking>/disabledDates', templateShareable: false}"
+                        specialDates="{path: 'booking>/markers', templateShareable: false}">
+                        <unified:disabledDates>
+                            <unified:DateRange id="bookingDisabledDate" startDate="{booking>date}" />
+                        </unified:disabledDates>
+                        <unified:specialDates>
+                            <unified:DateTypeRange id="bookingMarkedDate" startDate="{booking>date}"
+                                type="{booking>type}" tooltip="{booking>tooltip}">
+                                <unified:customData>
+                                    <core:CustomData id="bookingCellPart" key="booking-part" value="{booking>part}" writeToDom="true" />
+                                </unified:customData>
+                            </unified:DateTypeRange>
+                        </unified:specialDates>
+                    </unified:Calendar>
+                    <unified:CalendarLegend id="bookingLegend" standardItems="Selected" columnWidth="8rem">
+                        <unified:items>
+                            <unified:CalendarLegendItem id="bookingBookedLegend" type="Type07" text="{i18n>projectBookingLegendBooked}" />
+                            <unified:CalendarLegendItem id="bookingAbsentLegend" type="Type04" text="{i18n>projectBookingLegendAbsent}" />
+                            <unified:CalendarLegendItem id="bookingPendingLegend" type="Type01" text="{i18n>projectBookingLegendPending}" />
+                            <unified:CalendarLegendItem id="bookingDuplicateLegend" type="Type10" text="{i18n>projectBookingLegendDuplicate}" />
+                        </unified:items>
+                    </unified:CalendarLegend>
+                    <ObjectStatus id="bookingCalendarChecking" icon="sap-icon://pending" text="{i18n>projectBookingCalendarChecking}"
+                        visible="{booking>/checkingCalendar}" />
+                    <MessageStrip id="bookingCalendarError" type="Warning" showIcon="true" text="{booking>/calendarError}"
+                        visible="{= !!${booking>/calendarError} }">
+                        <link><Link id="bookingCalendarRetry" text="{i18n>projectBookingRetry}" press=".onRetryBookingCheck" /></link>
+                    </MessageStrip>
+                </VBox>
+                <VBox id="bookingSelectionPane" class="projectBookingSelectionPane">
+                    <MessageStrip id="bookingScheduleError" type="Warning" showIcon="true" text="{booking>/scheduleError}"
+                        visible="{= !!${booking>/scheduleError} }" />
+                    <VBox id="bookingSummary" class="projectBookingSummary">
+                        <Title id="bookingSummaryTitle" level="H4"
+                            text="{= ${booking>/isTimeAndMaterial} ? ${i18n>projectBookedDays} : ${i18n>projectBookingPlannedHours} }" />
+                        <ObjectNumber id="bookingTotal"
+                            number="{= %{booking>/workload} ? (${booking>/isTimeAndMaterial} ? %{booking>/workload/fullDays} + %{booking>/workload/halfDays} / 2 : %{booking>/workload/total}) : 0 }"
+                            unit="{= ${booking>/isTimeAndMaterial} ? ${i18n>projectDayUnit} : ${i18n>projectHourUnit} }"
+                            ariaLabelledBy="bookingSummaryTitle" class="projectBookingTotal" />
+                        <Text id="bookingEquation" text="{path: 'booking>/workload', formatter: '.formatBookingEquation'}"
+                            visible="{= !${booking>/isTimeAndMaterial} }" />
+                    </VBox>
+                    <HBox id="bookingChecking" alignItems="Center" class="projectBookingChecking" visible="{booking>/checking}">
+                        <BusyIndicator id="bookingCheckBusy" size="1rem" />
+                        <Text id="bookingCheckingText" text="{i18n>projectBookingChecking}" />
+                    </HBox>
+                    <VBox id="bookingResult" visible="{= !!${booking>/preview} }" class="projectBookingResult">
+                        <ObjectStatus id="bookingAvailable" icon="sap-icon://sys-enter-2" state="Success" text="{i18n>projectBookingAvailable}"
+                            visible="{= !${booking>/preview/hasConflicts} }" />
+                        <MessageStrip id="bookingDuplicate" type="Error" showIcon="true" text="{i18n>projectDuplicate}"
+                            visible="{booking>/preview/duplicate}" />
+                        <List id="bookingConflicts" items="{booking>/preview/conflicts}" headerText="{i18n>projectConflicts}"
+                            visible="{booking>/preview/hasConflicts}" growing="true" growingThreshold="5">
+                            <CustomListItem id="bookingConflict">
+                                <VBox id="bookingConflictDetails" class="projectConflictDetails">
+                                    <Text id="bookingConflictDate" text="{path: 'booking>date', formatter: '.formatDate'}" class="projectStrong" />
+                                    <ObjectStatus id="bookingConflictAbsence" text="{booking>absences}" state="Warning"
+                                        visible="{= !!${booking>absences} }" />
+                                    <Text id="bookingConflictProject" text="{booking>projects}" visible="{= !!${booking>projects} }" />
+                                </VBox>
+                            </CustomListItem>
+                        </List>
+                        <CheckBox id="bookingAcceptConflicts" text="{i18n>projectAcceptConflicts}" selected="{booking>/acceptConflicts}"
+                            visible="{= ${booking>/preview/hasConflicts} &amp;&amp; !${booking>/preview/duplicate} }" />
+                    </VBox>
+                </VBox>
+            </HBox>
+        </VBox>
+        <dependents>
+            <Popover id="bookingDateEditor" title="{path: 'booking>/editingDate', formatter: '.formatDate'}"
+                placement="Auto" contentWidth="16rem" horizontalScrolling="false" verticalScrolling="false"
+                initialFocus="bookingPartFull" afterClose=".onBookingDateEditorClose">
+                <VBox id="bookingDateChoices" class="projectBookingDateChoices">
+                    <ToggleButton id="bookingPartFull" width="100%" text="{booking>/partLabels/FULL}" icon="sap-icon://calendar"
+                        pressed="{= ${booking>/editingPart} === 'FULL' }" press=".onChooseBookingPart('FULL')" />
+                    <HBox id="bookingHalfChoices" class="projectBookingHalfChoices">
+                        <ToggleButton id="bookingPartAM" width="100%" text="{booking>/partLabels/AM}"
+                            pressed="{= ${booking>/editingPart} === 'AM' }" press=".onChooseBookingPart('AM')">
+                            <layoutData><FlexItemData id="bookingAmLayout" growFactor="1" baseSize="0" /></layoutData>
+                        </ToggleButton>
+                        <ToggleButton id="bookingPartPM" width="100%" text="{booking>/partLabels/PM}"
+                            pressed="{= ${booking>/editingPart} === 'PM' }" press=".onChooseBookingPart('PM')">
+                            <layoutData><FlexItemData id="bookingPmLayout" growFactor="1" baseSize="0" /></layoutData>
+                        </ToggleButton>
+                    </HBox>
+                    <Button id="bookingRemoveDate" text="{i18n>projectBookingRemoveDate}" type="Transparent"
+                        visible="{= !!${booking>/editingPart} }" press=".onChooseBookingPart('')" />
+                </VBox>
+            </Popover>
+        </dependents>
+        <beginButton>
+            <Button id="bookingSave" text="{i18n>projectAssign}" type="Emphasized" press=".onSaveAssignment"
+                enabled="{= !!${booking>/preview} &amp;&amp; !${booking>/preview/duplicate} &amp;&amp; (!${booking>/preview/hasConflicts} || ${booking>/acceptConflicts}) }" />
+        </beginButton>
+        <endButton><Button id="bookingCancel" text="{i18n>cancel}" press=".onCloseAssignment" /></endButton>
+    </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,198 @@
+<mvc:View controllerName="teamapp.teamapp.controller.Projects" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m">
+    <Page id="projectsPage"
+        title="{= ${pr>/project/name} || ${i18n>projectsTitle} }"
+        showNavButton="{pr>/detail}"
+        navButtonPress=".onBack"
+        busy="{pr>/loading}">
+        <headerContent>
+            <Button id="newProjectButton" text="{i18n>projectNew}" icon="sap-icon://add" type="Emphasized" press=".onNewProject"
+                visible="{= ${pr>/canEdit} &amp;&amp; !${pr>/detail} }" />
+            <Button id="editProjectButton" text="{i18n>projectEdit}" press=".onEditProject"
+                visible="{= ${pr>/canEdit} &amp;&amp; ${pr>/detail} &amp;&amp; ${pr>/ready} }" />
+        </headerContent>
+        <content>
+            <VBox id="projectsContent" class="projectWorkspace">
+                <MessageStrip id="projectsError" type="Error" showIcon="true" text="{pr>/error}"
+                    visible="{= !!${pr>/error} }">
+                    <link><Link id="projectsRetry" text="{i18n>common.tryAgain}" press=".onRetry" /></link>
+                </MessageStrip>
+
+                <Table id="projectList" visible="{= !${pr>/detail} &amp;&amp; ${pr>/ready} }" items="{pr>/items}"
+                    noDataText="{i18n>projectsEmpty}" growing="true">
+                    <headerToolbar>
+                        <OverflowToolbar id="projectListToolbar">
+                            <SearchField id="projectSearch" width="19rem" placeholder="{i18n>projectSearch}"
+                                liveChange=".onSearch" search=".onSearch">
+                                <layoutData><OverflowToolbarLayoutData priority="NeverOverflow" shrinkable="true" minWidth="6rem" /></layoutData>
+                            </SearchField>
+                            <!-- Eén sorteerknop (ViewSettingsDialog); de actieve sortering staat ernaast -->
+                            <ToolbarSpacer id="projectListToolbarSpacer" />
+                            <Text id="projectSortInfo" text="{ parts: ['pr>/sort/path', 'pr>/sort/descending'], formatter: '.formatSortInfo' }">
+                                <layoutData><OverflowToolbarLayoutData priority="Disappear" /></layoutData>
+                            </Text>
+                            <Button id="projectSortButton" icon="sap-icon://sort" text="{i18n>projectSort}"
+                                tooltip="{ parts: ['pr>/sort/path', 'pr>/sort/descending'], formatter: '.formatSortInfo' }"
+                                press=".onOpenSortDialog">
+                                <layoutData><OverflowToolbarLayoutData priority="NeverOverflow" /></layoutData>
+                            </Button>
+                        </OverflowToolbar>
+                    </headerToolbar>
+                    <columns>
+                        <Column id="projectListName" width="40%"><Text id="projectListNameLabel" text="{i18n>projectName}" /></Column>
+                        <Column id="projectListType" minScreenWidth="Tablet" demandPopin="true">
+                            <Text id="projectListTypeLabel" text="{i18n>projectType}" />
+                        </Column>
+                        <Column id="projectListDates" minScreenWidth="Tablet" demandPopin="true">
+                            <Text id="projectListDatesLabel" text="{i18n>projectDates}" />
+                        </Column>
+                        <Column id="projectListStatus"><Text id="projectListStatusLabel" text="{i18n>projectStatus}" /></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem id="projectListRow" type="Navigation" press=".onOpenProject">
+                            <cells>
+                                <VBox id="projectListNameCell">
+                                    <Text id="projectListTitle" text="{pr>name}" class="projectStrong" />
+                                    <!-- Enkel HR: de project lead is gedeactiveerd of heeft de rol Lead niet meer (icoon + tekst) -->
+                                    <ObjectStatus id="projectListLeadWarning" icon="sap-icon://warning" state="Warning"
+                                        text="{pr>leadWarning/short}" tooltip="{pr>leadWarning/text}"
+                                        visible="{= !!%{pr>leadWarning} }" />
+                                </VBox>
+                                <Text id="projectListTypeValue" text="{path: 'pr>projectType', formatter: '.formatProjectType'}" />
+                                <Text id="projectListPeriod" text="{parts: ['pr>startDate', 'pr>endDate', 'pr>projectType'], formatter: '.formatProjectPeriod'}" />
+                                <ObjectStatus id="projectListState"
+                                    text="{path: 'pr>status', formatter: '.formatStatus'}"
+                                    state="{path: 'pr>status', formatter: '.formatStatusState'}" />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+
+                <VBox id="projectDetails" visible="{= ${pr>/detail} &amp;&amp; ${pr>/ready} }" class="projectSections">
+                    <MessageStrip id="projectLeadWarningStrip" type="Warning" showIcon="true" text="{pr>/leadWarning/text}"
+                        visible="{= !!%{pr>/leadWarning} }" />
+                    <VBox id="projectInfo" class="projectOverview">
+                        <HBox id="projectMeta" wrap="Wrap" alignItems="Center" class="projectMeta">
+                            <ObjectStatus id="projectDetailStatus"
+                                text="{path: 'pr>/project/status', formatter: '.formatStatus'}"
+                                state="{path: 'pr>/project/status', formatter: '.formatStatusState'}" />
+                            <Text id="projectDetailDates"
+                                text="{parts: ['pr>/project/startDate', 'pr>/project/endDate', 'pr>/project/projectType'], formatter: '.formatProjectPeriod'}" />
+                            <Text id="projectDetailType" text="{path: 'pr>/project/projectType', formatter: '.formatProjectType'}" />
+                            <ObjectAttribute id="projectDetailLead" title="{i18n>projectLead}" text="{pr>/project/ownerName}"
+                                visible="{= !!${pr>/project/ownerName} }" />
+                        </HBox>
+                        <Text id="projectDescription" text="{pr>/project/description}"
+                            visible="{= !!${pr>/project/description} }" class="projectDescription" />
+                        <HBox id="projectTotals" wrap="Wrap" class="projectTotals">
+                            <VBox id="projectEstimateKpi" class="projectMetric">
+                                <Text id="projectEstimateLabel" text="{i18n>projectEstimated}" />
+                                <ObjectNumber id="projectEstimateValue" number="{path: 'pr>/summary/estimated', formatter: '.formatHours'}"
+                                    unit="{= ${pr>/isTimeAndMaterial} ? ${i18n>projectDaysPerWeekUnit} : ${i18n>projectHourUnit} }" />
+                            </VBox>
+                            <VBox id="projectAllocatedKpi" class="projectMetric" visible="{= !${pr>/isTimeAndMaterial} }">
+                                <Text id="projectAllocatedLabel" text="{i18n>projectAllocated}" />
+                                <ObjectNumber id="projectAllocatedValue" number="{path: 'pr>/summary/allocated', formatter: '.formatHours'}" unit="{i18n>projectHourUnit}" />
+                            </VBox>
+                            <VBox id="projectUnfilledKpi" class="projectMetric" visible="{= !${pr>/isTimeAndMaterial} }">
+                                <Text id="projectUnfilledLabel" text="{i18n>projectUnfilled}" />
+                                <ObjectNumber id="projectUnfilledValue" number="{path: 'pr>/summary/remaining', formatter: '.formatHours'}" unit="{i18n>projectHourUnit}" />
+                            </VBox>
+                        </HBox>
+                        <HBox id="projectLinks" wrap="Wrap" class="projectMeta">
+                            <Button id="projectCalendarButton" text="{i18n>projectOpenCalendar}" icon="sap-icon://calendar"
+                                type="Transparent" press=".onOpenCalendar" />
+                        </HBox>
+                    </VBox>
+
+                    <!-- Project lead is een gewone rolvereiste (eerste rij); de huidige lead staat onder de rol -->
+                    <Table id="projectRequirements" items="{pr>/requirements}" noDataText="{i18n>projectNoRequirements}">
+                        <headerToolbar>
+                            <OverflowToolbar id="requirementsHeader"><Title id="requirementsTitle" text="{i18n>projectRequirements}" level="H2" /></OverflowToolbar>
+                        </headerToolbar>
+                        <columns>
+                            <Column id="requirementRoleColumn"><Text id="requirementRoleTitle" text="{i18n>projectRole}" /></Column>
+                            <Column id="requirementDemandColumn" hAlign="End" width="8rem" minScreenWidth="Tablet" demandPopin="true"><Text id="requirementDemandTitle" text="{i18n>projectEstimated}" /></Column>
+                            <Column id="requirementBookedColumn" hAlign="End" width="8rem" minScreenWidth="Tablet" demandPopin="true"
+                                visible="{= !${pr>/isTimeAndMaterial} }"><Text id="requirementBookedTitle" text="{i18n>projectAllocated}" /></Column>
+                            <Column id="requirementAddColumn" hAlign="End" width="8rem" visible="{= ${pr>/canEdit} &amp;&amp; ${pr>/project/status} !== 'CLOSED' }" />
+                        </columns>
+                        <items>
+                            <ColumnListItem id="requirementRow">
+                                <cells>
+                                    <VBox id="requirementRoleCell">
+                                        <ObjectIdentifier id="requirementRole" title="{pr>roleName}" text="{pr>notes}" />
+                                        <Text id="requirementLeadName" text="{pr>/leadText}" visible="{= !!${pr>isLead} }" />
+                                        <Link id="requirementLeadHistory" text="{i18n>projectLeadHistory}" press=".onShowLeadHistory"
+                                            visible="{= !!${pr>isLead} &amp;&amp; !!${pr>/leadHistory/length} }" />
+                                    </VBox>
+                                    <!-- Placeholder (nog geen Project lead-requirement): "–" in plaats van cijfers -->
+                                    <VBox id="requirementDemandCell" alignItems="End">
+                                        <ObjectNumber id="requirementDemand" number="{path: 'pr>estimate', formatter: '.formatHours'}"
+                                            unit="{= ${pr>/isTimeAndMaterial} ? ${i18n>projectDaysPerWeekUnit} : ${i18n>projectHourUnit} }" emphasized="false"
+                                            visible="{= !${pr>isPlaceholder} }" />
+                                        <Text id="requirementPlaceholderDemand" text="{i18n>projectValueNone}" visible="{= !!${pr>isPlaceholder} }" />
+                                    </VBox>
+                                    <VBox id="requirementBookedCell" alignItems="End">
+                                        <ObjectNumber id="requirementBooked" number="{path: 'pr>allocatedHours', formatter: '.formatHours'}" unit="{i18n>projectHourUnit}" emphasized="false"
+                                            visible="{= !${pr>isPlaceholder} }" />
+                                        <Text id="requirementPlaceholderBooked" text="{i18n>projectValueNone}" visible="{= !!${pr>isPlaceholder} }" />
+                                    </VBox>
+                                    <!-- Project lead-rij: HR draagt over (Add person); de lead zelf boekt enkel zijn eigen uren.
+                                         Placeholder: HR maakt de requirement aan via Edit project. -->
+                                    <HBox id="requirementActions" justifyContent="End">
+                                        <Button id="requirementAdd" text="{i18n>projectAddPerson}" type="Transparent" press=".onAddPerson"
+                                            visible="{= !${pr>isPlaceholder} &amp;&amp; (!${pr>isLead} || !!${pr>/isHR}) }" />
+                                        <Button id="requirementLeadBookOwn" text="{i18n>projectLeadBookHours}" type="Transparent" press=".onAddPerson"
+                                            visible="{= !${pr>isPlaceholder} &amp;&amp; !!${pr>isLead} &amp;&amp; !${pr>/isHR} }" />
+                                        <Button id="requirementLeadAddHours" text="{i18n>projectLeadAddHours}" type="Transparent" press=".onEditProject"
+                                            visible="{= !!${pr>isPlaceholder} &amp;&amp; !!${pr>/isHR} }" />
+                                    </HBox>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+
+                    <Table id="projectAssignments" items="{pr>/assignments}" noDataText="{i18n>projectNoAssignments}" growing="true">
+                        <headerToolbar>
+                            <OverflowToolbar id="staffingHeader"><Title id="staffingTitle" text="{i18n>projectStaffing}" level="H2" /></OverflowToolbar>
+                        </headerToolbar>
+                        <columns>
+                            <Column id="staffNameColumn"><Text id="staffNameTitle" text="{i18n>occEmployee}" /></Column>
+                            <Column id="staffScheduleColumn" minScreenWidth="Tablet" demandPopin="true"><Text id="staffScheduleTitle" text="{i18n>projectSchedule}" /></Column>
+                            <Column id="staffHoursColumn" hAlign="End" width="7rem" minScreenWidth="Tablet" demandPopin="true">
+                                <Text id="staffHoursTitle" text="{= ${pr>/isTimeAndMaterial} ? ${i18n>projectBookedDays} : ${i18n>projectHours} }" />
+                            </Column>
+                            <Column id="staffEndColumn" hAlign="End" width="7rem" visible="{pr>/canEdit}" />
+                        </columns>
+                        <items>
+                            <ColumnListItem id="staffRow">
+                                <cells>
+                                    <ObjectIdentifier id="staffName" title="{pr>employeeName}"
+                                        text="{parts: ['pr>roleName', 'pr>seniorityName', 'pr>qualificationRoleName'], formatter: '.formatStaffRole'}" />
+                                    <VBox id="staffSchedule">
+                                        <!-- Beëindigd: enkel de periode die meetelt (afgekapt op de einddatum) -->
+                                        <Text id="staffPeriod" text="{parts: ['pr>workedStartDate', 'pr>workedEndDate'], formatter: '.formatPeriod'}"
+                                            visible="{= !!${pr>workedStartDate} }" />
+                                        <Text id="staffDayPart" text="{path: 'pr>dayParts', formatter: '.formatDayParts'}" class="projectMuted" />
+                                        <Link id="staffSelectedDates" text="{path: 'pr>selectedDates', formatter: '.formatSelectedBookingDates'}"
+                                            visible="{= !!${pr>selectedDates/length} }" press=".onViewBookingDates" />
+                                        <ObjectStatus id="staffEnded" text="{path: 'pr>endedAt', formatter: '.formatEnded'}" visible="{= !!${pr>endedAt} }" />
+                                        <Text id="staffNotCounted" class="projectMuted" visible="{= ${pr>skippedDays} > 0 }"
+                                            text="{parts: ['pr>skippedDays', 'pr>skippedStartDate', 'pr>skippedEndDate', 'pr>afterHandover'], formatter: '.formatSkipped'}" />
+                                    </VBox>
+                                    <VBox id="staffHoursCell" alignItems="End">
+                                        <ObjectNumber id="staffHours" number="{path: 'pr>amount', formatter: '.formatHours'}"
+                                            unit="{= ${pr>/isTimeAndMaterial} ? ${i18n>projectDayUnit} : ${i18n>projectHourUnit} }"
+                                            emphasized="false" visible="{pr>hasAmount}" />
+                                        <Text id="staffHoursUnspecified" text="–" visible="{= !${pr>hasAmount} }" />
+                                    </VBox>
+                                    <Button id="staffEnd" text="{i18n>projectEnd}" type="Transparent" visible="{pr>canEnd}" press=".onEndAssignment" />
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </VBox>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

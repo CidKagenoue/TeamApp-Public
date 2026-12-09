@@ -1,0 +1,264 @@
+{
+  "_version": "1.89.0",
+  "sap.app": {
+    "id": "teamapp.teamapp",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": {
+      "version": "0.0.1"
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "resources": "resources.json",
+    "sourceTemplate": {
+      "id": "@sap/generator-fiori:basic",
+      "version": "1.33.0",
+      "toolsId": "8dae0774-7688-46cf-ae09-93f086f535cc"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/absence/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "odataVersion": "4.0"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "",
+      "favIcon": "",
+      "phone": "",
+      "phone@2": "",
+      "tablet": "",
+      "tablet@2": ""
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": true,
+    "dependencies": {
+      "minUI5Version": "1.153.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.ui.unified": {},
+        "sap.tnt": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "teamapp.teamapp.i18n.i18n",
+          "supportedLocales": [
+            "en"
+          ],
+          "fallbackLocale": "en"
+        }
+      },
+      "": {
+        "dataSource": "mainService",
+        "preload": false,
+        "settings": {
+          "operationMode": "Server",
+          "groupId": "$direct",
+          "autoExpandSelect": true,
+          "earlyRequests": false
+        }
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "controlAggregation": "pages",
+        "controlId": "app",
+        "transition": "slide",
+        "type": "View",
+        "viewType": "XML",
+        "path": "teamapp.teamapp.view",
+        "async": true,
+        "viewPath": "teamapp.teamapp.view"
+      },
+      "routes": [
+        {
+          "name": "RouteHome",
+          "pattern": "",
+          "target": []
+        },
+        {
+          "name": "RouteHRDashboard",
+          "pattern": "hr-dashboard",
+          "target": [
+            "TargetHRAbsences"
+          ]
+        },
+        {
+          "name": "RouteHRAbsences",
+          "pattern": "hr-absences:?query:",
+          "target": ["TargetHRAbsences"]
+        },
+        {
+          "name": "RouteHRAbsenceDetail",
+          "pattern": "hr-absences/{absenceId}",
+          "target": ["TargetHRAbsences"]
+        },
+        {
+          "name": "RouteMyAbsences",
+          "pattern": "my-absences:?query:",
+          "target": [
+            "TargetMyAbsences"
+          ]
+        },
+        {
+          "name": "RouteSubmitAbsence",
+          "pattern": "submit-absence",
+          "target": [
+            "TargetSubmitAbsence"
+          ]
+        },
+        {
+          "name": "RouteTeamOverview",
+          "pattern": "team-overview",
+          "target": [
+            "TargetTeamCalendar"
+          ]
+        },
+        {
+          "name": "RouteMyTeams",
+          "pattern": "my-teams",
+          "target": [
+            "TargetMyTeams"
+          ]
+        },
+        {
+          "name": "RouteTeamDetail",
+          "pattern": "my-teams/{teamId}",
+          "target": [
+            "TargetTeamDetail"
+          ]
+        },
+        {
+          "name": "RouteTeamPlanning",
+          "pattern": "my-teams/{teamId}/planning",
+          "target": [
+            "TargetTeamPlanning"
+          ]
+        },
+        {
+          "name": "RouteTeamCalendar",
+          "pattern": "team-calendar:?query:",
+          "target": [
+            "TargetTeamCalendar"
+          ]
+        },
+        {
+          "name": "RouteEmployeeCalendar",
+          "pattern": "employee-calendar/{employeeId}",
+          "target": [
+            "TargetTeamCalendar"
+          ]
+        },
+        {
+          "name": "RouteProjects",
+          "pattern": "projects",
+          "target": ["TargetProjects"]
+        },
+        {
+          "name": "RouteProject",
+          "pattern": "projects/{projectId}",
+          "target": ["TargetProjects"]
+        },
+        {
+          "name": "RouteEmployees",
+          "pattern": "employees",
+          "target": [
+            "TargetEmployees"
+          ]
+        },
+        {
+          "name": "RouteEmployeeDetail",
+          "pattern": "employees/{employeeId}",
+          "target": [
+            "TargetEmployeeDetail"
+          ]
+        },
+        {
+          "name": "RouteAdminSettings",
+          "pattern": "admin-settings",
+          "target": ["TargetAdminSettings"]
+        }
+      ],
+      "targets": {
+        "TargetHRAbsences": {
+          "id": "HRAbsences",
+          "name": "HRAbsences"
+        },
+        "TargetMyAbsences": {
+          "id": "MyAbsences",
+          "name": "MyAbsences"
+        },
+        "TargetSubmitAbsence": {
+          "id": "SubmitAbsence",
+          "name": "SubmitAbsence"
+        },
+        "TargetMyTeams": {
+          "id": "MyTeams",
+          "name": "MyTeams"
+        },
+        "TargetTeamDetail": {
+          "id": "TeamDetail",
+          "name": "TeamDetail"
+        },
+        "TargetTeamPlanning": {
+          "id": "TeamPlanning",
+          "name": "TeamPlanning"
+        },
+        "TargetTeamCalendar": {
+          "id": "TeamCalendar",
+          "name": "TeamCalendar"
+        },
+        "TargetEmployees": {
+          "id": "Employees",
+          "name": "Employees"
+        },
+        "TargetEmployeeDetail": {
+          "id": "EmployeeDetail",
+          "name": "EmployeeDetail"
+        },
+        "TargetAdminSettings": {
+          "id": "AdminSettings",
+          "name": "AdminSettings"
+        },
+        "TargetProjects": {
+          "id": "Projects",
+          "name": "Projects"
+        }
+      }
+    },
+    "rootView": {
+      "viewName": "teamapp.teamapp.view.App",
+      "type": "XML",
+      "id": "App",
+      "async": true
+    }
+  }
+}

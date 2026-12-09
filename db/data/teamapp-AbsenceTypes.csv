@@ -1,0 +1,9 @@
+code,requestable,needsApproval,hasBalance,requiresAdvance,canRegisterAfterwards,minNoticeDays,certificateAfterDays,reportWithinDays,maxDaysPerYear,maxDaysPerQuarter,carryOver,name,descr
+VACATION,true,true,true,true,false,7,,,20,,true,Vacation,Statutory and extra-statutory leave; carry-over with expiry date
+ADV,true,true,true,false,false,0,,,,3,false,ADV,Working time reduction; 3 days per quarter
+SICK,true,false,false,false,true,0,1,1,,,false,Sick leave,Report on the first day of illness; certificate after 1 day
+EMERGENCY,true,false,false,false,true,0,,,3,,false,Emergency leave,Short leave for urgent or unexpected events
+FAMILY,true,true,false,false,true,0,,,4,,false,Family leave,"Marriage, bereavement, moving or other family event"
+HOLIDAY,false,false,false,false,false,0,,,,,false,Public holidays,Fixed calendar; no request needed
+EDUCATION,true,true,true,true,false,7,,,10,,false,Educational leave / training,Training with prior approval and proof
+UNPAID,true,true,false,true,false,7,,,,,false,Unpaid leave,Leave without pay; requires approval

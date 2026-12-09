@@ -1,0 +1,61 @@
+<mvc:View controllerName="teamapp.teamapp.controller.AdminSettings" displayBlock="true"
+    xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+    <Page id="adminSettingsPage" title="{i18n>settings.title}">
+        <VBox id="settingsWorkspace" class="settingsWorkspace">
+            <HBox id="settingsFilters" wrap="Wrap" alignItems="End" class="settingsFilterRow">
+                <VBox id="settingsCategoryField" class="settingsField">
+                    <Label id="settingsCategoryLabel" text="{i18n>settings.section}" labelFor="settingsCategory" />
+                    <Select id="settingsCategory" width="100%" selectedKey="{settings>/section}"
+                        items="{settings>/sections}" change=".onSectionChange">
+                        <core:Item id="settingsCategoryOption" key="{settings>key}" text="{settings>text}" />
+                    </Select>
+                </VBox>
+                <VBox id="settingsEmployeeField" class="settingsField" visible="{= %{settings>/section} === 'balances' }">
+                    <Label id="settingsEmployeeLabel" text="{i18n>occEmployee}" labelFor="settingsEmployee" />
+                    <ComboBox id="settingsEmployee" width="100%" selectedKey="{settings>/employee}"
+                        placeholder="{i18n>settings.chooseEmployee}" items="{settings>/employees}" change=".onEmployeeChange">
+                        <core:Item id="settingsEmployeeOption" key="{settings>key}" text="{settings>text}" />
+                    </ComboBox>
+                </VBox>
+            </HBox>
+            <MessageStrip id="settingsError" type="Error" showIcon="true" text="{settings>/error}"
+                visible="{= !!%{settings>/error} }">
+                <link><Link id="settingsRetry" text="{i18n>common.tryAgain}" press=".onRetry" /></link>
+            </MessageStrip>
+            <Table id="settingsTable" busy="{settings>/loading}" class="settingsTable" growing="true" growingThreshold="20"
+                noDataText="{= %{settings>/section} === 'balances' &amp;&amp; !%{settings>/employee}
+                    ? %{i18n>settings.chooseEmployee} : %{i18n>settings.empty} }" items="{settings>/rows}">
+                <headerToolbar>
+                    <OverflowToolbar id="settingsTableToolbar">
+                        <SearchField id="settingsSearch" width="16rem" value="{settings>/search}"
+                            placeholder="{i18n>settings.search}" liveChange=".onSearch" search=".onSearch" />
+                        <ToolbarSpacer id="settingsToolbarSpace" />
+                        <Button id="settingsAdd" icon="sap-icon://add" type="Emphasized" text="{i18n>settings.add}"
+                            enabled="{= !%{settings>/loading} &amp;&amp; !%{settings>/error}
+                                &amp;&amp; (%{settings>/section} !== 'balances' || !!%{settings>/employee}) }" press=".onAdd" />
+                    </OverflowToolbar>
+                </headerToolbar>
+                <columns>
+                    <Column id="settingsNameColumn"><Text id="settingsNameHeader" text="{i18n>settings.item}" /></Column>
+                    <Column id="settingsActionsColumn" width="6.5rem" hAlign="End"><Text id="settingsActionsHeader" text="{i18n>hrAbsences.actions}" /></Column>
+                </columns>
+                <items>
+                    <ColumnListItem id="settingsRow">
+                        <cells>
+                            <VBox id="settingsRowInfo" class="settingsRowInfo">
+                                <ObjectIdentifier id="settingsRowTitle" title="{settings>title}" text="{settings>subtitle}" />
+                                <ObjectStatus id="settingsRowDisabled" text="{i18n>settings.notRequestable}"
+                                    state="Information" visible="{= !!%{settings>disabled} }" />
+                            </VBox>
+                            <HBox id="settingsRowActions" justifyContent="End" class="settingsRowActions">
+                                <Button id="settingsEdit" icon="sap-icon://edit" type="Transparent" tooltip="{i18n>settings.edit}" press=".onEdit" />
+                                <Button id="settingsDelete" icon="sap-icon://delete" type="Transparent" tooltip="{i18n>settings.remove}"
+                                    visible="{= %{settings>/section} !== 'leaveTypes' }" press=".onDelete" />
+                            </HBox>
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+        </VBox>
+    </Page>
+</mvc:View>

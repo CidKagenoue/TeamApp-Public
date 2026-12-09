@@ -1,0 +1,128 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+    <Page id="hrAbsenceDetailPage" title="{i18n>hrAbsences.requestDetail}"
+        showNavButton="true" navButtonPress=".onBackToWorklist" busy="{request>/busy}">
+        <VBox id="requestWorkspace" class="hrAbsenceWorkspace">
+            <MessageStrip id="requestLoadError" type="Error" showIcon="true"
+                text="{i18n>hrAbsences.requestDetailsError}" visible="{request>/error}">
+                <link><Link id="retryRequestLoad" text="{i18n>common.tryAgain}" press=".onRetryHistory" /></link>
+            </MessageStrip>
+            <VBox id="requestRecord" class="hrRequestCard" visible="{request>/ready}">
+                <HBox id="requestHeading" wrap="Wrap" justifyContent="SpaceBetween" alignItems="Center" class="hrRequestHeading">
+                    <VBox id="requestIdentity">
+                        <Title id="requestEmployee" level="H2"
+                            text="{parts: ['employee/firstName', 'employee/lastName', 'employee/userId'], formatter: '.formatName'}" />
+                        <Text id="requestType" text="{= %{type/name} || %{i18n>myAbsences.typeNotSet} }" />
+                    </VBox>
+                    <ObjectStatus id="requestStatus" text="{= %{changeKind} ? %{i18n>myAbsences.changePending} : %{status/name} }"
+                        state="{parts: ['status_code', 'changeKind'], formatter: '.formatStatus'}"
+                        icon="{parts: ['status_code', 'changeKind'], formatter: '.formatStatusIcon'}" />
+                </HBox>
+                <HBox id="requestFacts" wrap="Wrap" class="hrRequestFacts">
+                    <VBox id="requestPeriodBox">
+                        <Label id="requestPeriodLabel" text="{i18n>myAbsences.colPeriod}" labelFor="requestPeriod" />
+                        <Text id="requestPeriod" text="{parts: ['startDate', 'endDate', 'startDayPart_code', 'endDayPart_code'],
+                            useRawValues: true, formatter: '.formatPeriod'}" />
+                    </VBox>
+                    <VBox id="requestDaysBox" visible="{= !!%{request>/days} || %{request>/days} === 0 }">
+                        <Label id="requestDaysLabel" text="{i18n>hrAbsences.requestWorkdays}" labelFor="requestDays" />
+                        <Text id="requestDays" text="{path: 'request>/days', formatter: '.formatBalanceDays'}" />
+                    </VBox>
+                    <VBox id="requestSubmittedBox">
+                        <Label id="requestSubmittedLabel" text="{i18n>myAbsences.detailSubmitted}" labelFor="requestSubmitted" />
+                        <Text id="requestSubmitted" text="{path: 'createdAt', formatter: '.formatRequestSubmitted'}" />
+                    </VBox>
+                    <VBox id="requestAttachmentBox" visible="{= !%{request>/contextError} }">
+                        <Label id="requestAttachmentLabel" text="{i18n>hrAbsences.attachment}" />
+                        <Link id="requestAttachmentLink" target="_blank" wrapping="true" href="{request>/attachmentUrl}"
+                            text="{= %{request>/attachmentName} || %{i18n>hrAbsences.attachment} }" visible="{request>/hasAttachment}" />
+                        <Text id="requestNoAttachment" text="{i18n>hrAbsences.noAttachment}"
+                            visible="{= !%{request>/hasAttachment} &amp;&amp; !%{request>/certificateMissing} }" />
+                        <ObjectStatus id="requestMissingCertificate" text="{i18n>hrAbsences.certificateMissing}" state="Warning"
+                            icon="sap-icon://warning" visible="{request>/certificateMissing}" />
+                    </VBox>
+                </HBox>
+                <ObjectStatus id="requestLateNotice" text="{i18n>hrAbsences.lateNotice}" state="Warning" visible="{request>/lateRequest}" />
+                <ObjectStatus id="requestOwnOverlap" text="{i18n>hrAbsences.ownOverlap}" state="Warning"
+                    icon="sap-icon://warning" visible="{request>/ownOverlap}" />
+                <ObjectStatus id="requestReportedAfterStart" text="{i18n>hrAbsences.reportedAfterStart}" state="Information"
+                    visible="{request>/registeredAfterwards}" />
+                <VBox id="requestCommentBox" visible="{= !!%{comment} }">
+                    <Label id="requestCommentLabel" text="{i18n>myAbsences.detailComment}" labelFor="requestComment" />
+                    <Text id="requestComment" text="{comment}" />
+                </VBox>
+                <VBox id="requestHRNoteBox" visible="{= !!%{hrNote} }">
+                    <Label id="requestHRNoteLabel" text="{i18n>hrAbsences.note}" labelFor="requestHRNote" />
+                    <Text id="requestHRNote" text="{hrNote}" />
+                </VBox>
+                <VBox id="requestProposal" visible="{= !!%{changeKind} }">
+                    <Label id="requestProposalLabel" text="{i18n>hrAbsences.proposedChange}" labelFor="requestProposalValue" />
+                    <Text id="requestProposalValue" text="{parts: ['changeKind', 'requestedStartDate', 'requestedEndDate',
+                        'requestedStartDayPart', 'requestedEndDayPart'], useRawValues: true, formatter: '.formatRequestProposal'}" />
+                </VBox>
+                <VBox id="requestRejection" visible="{= !!%{rejectReason} || !!%{changeDecisionReason} }">
+                    <Label id="requestRejectionLabel" text="{i18n>hrAbsences.rejectionReason}" labelFor="requestRejectionReason" />
+                    <Text id="requestRejectionReason" text="{= %{rejectReason} || %{changeDecisionReason} }" />
+                </VBox>
+                <HBox id="requestActions" wrap="Wrap" class="hrAbsenceRowActions">
+                    <Button id="detailApprove" text="{i18n>hrAbsences.approve}" type="Accept" press=".onApprove"
+                        visible="{= %{status_code} === 'PENDING' || !!%{changeKind} }" enabled="{= !%{hrDecision>/saving} }" />
+                    <Button id="detailReject" text="{i18n>hrAbsences.reject}" type="Reject" press=".onReject"
+                        visible="{= %{status_code} === 'PENDING' || !!%{changeKind} }" enabled="{= !%{hrDecision>/saving} }" />
+                    <Button id="detailCorrect" text="{i18n>hrAbsences.correct}" type="Transparent" press=".onCorrect"
+                        visible="{= !%{changeKind} &amp;&amp; (%{status_code} === 'APPROVED' || %{status_code} === 'PENDING' || %{status_code} === 'INCOMPLETE') }"
+                        enabled="{= !%{hrForm>/saving} }" />
+                    <Button id="detailHistory" text="{i18n>hrAbsences.history}" type="Transparent" icon="sap-icon://history" press=".onShowChanges" />
+                </HBox>
+            </VBox>
+            <MessageStrip id="requestContextError" type="Warning" showIcon="true"
+                text="{i18n>hrAbsences.requestContextError}" visible="{= %{request>/ready} &amp;&amp; %{request>/contextError} }">
+                <link><Link id="retryRequestContext" text="{i18n>common.tryAgain}" press=".onRetryHistory" /></link>
+            </MessageStrip>
+            <VBox id="requestBalancesSection" class="hrRequestBalanceSection"
+                visible="{= %{request>/ready} &amp;&amp; !%{request>/contextError} }">
+                <HBox id="leaveBalancesHeading" wrap="Wrap" class="hrRequestHeading" justifyContent="SpaceBetween" alignItems="Center">
+                    <Title id="requestBalancesTitle" text="{i18n>hrAbsences.leaveBalances}" level="H2" titleStyle="H4" />
+                    <SegmentedButton id="leaveBalancePeriodSelect" selectedKey="{request>/balancePeriod}" ariaLabelledBy="requestBalancesTitle"
+                        selectionChange=".onBalancePeriodChange" visible="{= !!%{request>/currentBalances/length} }">
+                        <items>
+                            <SegmentedButtonItem id="requestPeriodOption" key="request" text="{i18n>hrAbsences.balanceRequestPeriod}" />
+                            <SegmentedButtonItem id="currentPeriodOption" key="current" text="{i18n>hrAbsences.balanceCurrentPeriod}" />
+                        </items>
+                    </SegmentedButton>
+                </HBox>
+                <HBox id="requestBalances" items="{request>/visibleBalances}" wrap="Wrap" class="hrRequestBalances">
+                    <VBox id="leaveBalanceCard" class="hrRequestCard hrBalanceCard">
+                        <Title id="leaveBalanceType" text="{request>typeName}" level="H3" titleStyle="H5" />
+                        <Text id="leaveBalancePeriod" class="hrBalancePeriod"
+                            text="{parts: ['request>periodStart', 'request>periodEnd'], formatter: '.formatBalancePeriod'}" />
+                        <VBox id="leaveRemainingBox" visible="{= %{request>remaining} !== null }">
+                            <Label id="leaveRemainingLabel" text="{i18n>hrAbsences.remaining}" labelFor="leaveRemaining" />
+                            <ObjectNumber id="leaveRemaining" number="{request>remaining}" unit="{i18n>hrAbsences.daysUnit}" />
+                        </VBox>
+                        <Text id="leaveNoAllowance" text="{i18n>hrAbsences.noAllowance}" visible="{= %{request>allowance} === null }" />
+                        <HBox id="leaveBalanceFacts" wrap="Wrap" class="hrRequestFacts">
+                            <VBox id="leaveAllowanceBox" visible="{= %{request>allowance} !== null }">
+                                <Label id="leaveAllowanceLabel" text="{i18n>hrAbsences.allowance}" labelFor="leaveAllowance" />
+                                <Text id="leaveAllowance" text="{path: 'request>allowance', formatter: '.formatBalanceDays'}" />
+                            </VBox>
+                            <VBox id="leaveApprovedBox">
+                                <Label id="leaveApprovedLabel" text="{i18n>hrAbsences.approvedDays}" labelFor="leaveApproved" />
+                                <Text id="leaveApproved" text="{path: 'request>approved', formatter: '.formatBalanceDays'}" />
+                            </VBox>
+                            <VBox id="leavePendingBox">
+                                <Label id="leavePendingLabel" text="{i18n>hrAbsences.pendingDays}" labelFor="leavePending" />
+                                <Text id="leavePending" text="{path: 'request>pending', formatter: '.formatBalanceDays'}" />
+                            </VBox>
+                        </HBox>
+                        <ObjectStatus id="leaveEstimate" text="{i18n>hrAbsences.estimate}" state="Information"
+                            visible="{request>isEstimate}" />
+                    </VBox>
+                </HBox>
+                <ObjectStatus id="requestAfterApproval"
+                    title="{i18n>hrAbsences.afterApproval}"
+                    text="{path: 'request>/balanceAfterApproval', formatter: '.formatBalanceDays'}"
+                    visible="{= %{request>/balancePeriod} === 'request' &amp;&amp; %{status_code} === 'PENDING' &amp;&amp; (!!%{request>/balanceAfterApproval} || %{request>/balanceAfterApproval} === 0) }" />
+            </VBox>
+        </VBox>
+    </Page>
+</core:FragmentDefinition>

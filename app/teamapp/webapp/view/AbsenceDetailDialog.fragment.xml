@@ -1,0 +1,98 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Dialog id="absenceDetailDialog" class="absenceDetailDialog"
+        title="{i18n>myAbsences.detailTitle}"
+        contentWidth="28rem" stretch="{view>/narrow}" busy="{view>/detailSaving}"
+        initialFocus="detailCloseButton">
+        <VBox id="detailContent" class="absenceDetailContent">
+            <VBox id="detailSummary" class="absenceDetailCard absenceDetailSummary">
+                <VBox id="detailHeading" class="absenceDetailHeading">
+                    <Title id="detailType" text="{= ${absences>type/name} || ${i18n>myAbsences.typeNotSet} }"
+                        level="H2" wrapping="true" />
+                    <ObjectStatus id="detailDecision" inverted="true"
+                        text="{= %{absences>changeKind} ? %{i18n>myAbsences.changePending} : %{absences>status/name} }"
+                        state="{path: 'absences>displayStatus', formatter: '.formatState'}"
+                        icon="{path: 'absences>displayStatus', formatter: '.formatIcon'}" />
+                </VBox>
+                <VBox id="detailPeriodField" class="absenceDetailField">
+                    <Label id="detailPeriodLabel" text="{i18n>myAbsences.colPeriod}" labelFor="detailPeriod" />
+                    <Text id="detailPeriod" class="absenceDetailPeriod" text="{
+                        parts: ['absences>startDate', 'absences>endDate', 'absences>startDayPart_code', 'absences>endDayPart_code'],
+                        useRawValues: true,
+                        formatter: '.formatPeriod'
+                    }" />
+                </VBox>
+                <VBox id="detailFacts" class="absenceDetailFacts">
+                    <VBox id="detailDaysField" class="absenceDetailField">
+                        <Label id="detailDaysLabel" text="{i18n>myAbsences.colDays}" labelFor="detailDays" />
+                        <Text id="detailDays" text="{path: 'absences>days', targetType: 'any', formatter: '.formatDays'}" />
+                    </VBox>
+                    <VBox id="detailSubmittedField" class="absenceDetailField">
+                        <Label id="detailSubmittedLabel" text="{i18n>myAbsences.detailSubmitted}" labelFor="detailSubmitted" />
+                        <Text id="detailSubmitted" text="{path: 'absences>createdAt', formatter: '.formatSubmitted'}" />
+                    </VBox>
+                </VBox>
+            </VBox>
+            <VBox id="detailRejection" class="absenceDetailCard absenceDetailField" visible="{= !!%{view>/rejectReason} }">
+                <ObjectStatus id="detailRejectionLabel" text="{i18n>myAbsences.rejectionReason}"
+                    state="Error" icon="sap-icon://decline" />
+                <Text id="detailRejectionText" text="{view>/rejectReason}" />
+            </VBox>
+            <VBox id="detailChangeProposal" class="absenceDetailCard absenceDetailField" visible="{= !!%{absences>changeKind} }">
+                <Label id="detailChangeLabel" text="{i18n>myAbsences.changePending}" labelFor="detailChangeText" />
+                <Text id="detailChangeText" text="{view>/changeProposal}" />
+            </VBox>
+            <VBox id="detailChangeRejection" class="absenceDetailCard absenceDetailField" visible="{absences>changeRejected}">
+                <ObjectStatus id="detailChangeRejected" text="{i18n>hrAbsences.changeRejected}"
+                    icon="sap-icon://decline" state="Error" />
+                <Label id="detailChangeRejectionLabel" text="{i18n>hrAbsences.changeReason}" labelFor="detailChangeRejectionText" />
+                <Text id="detailChangeRejectionText" text="{absences>changeDecisionReason}" />
+            </VBox>
+            <VBox id="detailNotes" class="absenceDetailCard absenceDetailNotes"
+                visible="{= !%{view>/narrow} || !!%{absences>comment} || !!%{absences>attachmentName} }">
+                <VBox id="detailCommentField" class="absenceDetailField"
+                    visible="{= !%{view>/narrow} || !!%{absences>comment} }">
+                    <Label id="detailCommentLabel" text="{i18n>myAbsences.detailComment}" labelFor="detailComment" />
+                    <Text id="detailComment" text="{= ${absences>comment} || ${i18n>myAbsences.detailNoComment} }" renderWhitespace="true" />
+                </VBox>
+                <VBox id="detailAttachment" class="absenceDetailField" visible="{= !!%{absences>attachmentName} }">
+                    <Label id="detailAttachmentLabel" text="{i18n>medicalCertificate}" labelFor="detailAttachmentLink" />
+                    <Link id="detailAttachmentLink" text="{absences>attachmentName}" wrapping="true" target="_blank"
+                        href="{path: 'absences>ID', formatter: '.formatAttachmentUrl'}" />
+                </VBox>
+            </VBox>
+            <VBox id="draftActions" class="absenceDetailActions" visible="{= ${absences>status_code} === 'DRAFT' }">
+                <MessageStrip id="draftHint" text="{i18n>draftCertificateHint}" type="Warning" showIcon="true"
+                    visible="{= !%{absences>attachmentName} }" />
+                <Button id="attachDraftCertificateButton" text="{i18n>addCertificate}" icon="sap-icon://attachment"
+                    press=".onAttachDraftCertificate" />
+                <Button id="submitDraftButton" text="{i18n>submitDraft}" type="Emphasized"
+                    enabled="{= !!%{absences>attachmentName} }"
+                    press=".onSubmitDraft" />
+            </VBox>
+            <Button id="detailComplete" text="{i18n>myAbsences.complete}" type="Emphasized"
+                visible="{= %{absences>status_code} === 'INCOMPLETE' }"
+                press=".onCompleteAbsence" />
+            <Button id="editRequestButton"
+                text="{= ${absences>status_code} === 'PENDING' ? ${i18n>myAbsences.editRequest} : ${i18n>myAbsences.requestChange} }"
+                icon="sap-icon://edit" type="Emphasized"
+                visible="{= ${absences>status_code} === 'PENDING' || (${absences>status_code} === 'APPROVED' &amp;&amp; !%{absences>changeKind}) }"
+                press=".onEditRequest" />
+            <Button id="requestCancellationButton" text="{i18n>myAbsences.requestCancellation}"
+                icon="sap-icon://undo"
+                visible="{= ${absences>status_code} === 'APPROVED' &amp;&amp; !%{absences>changeKind} }"
+                press=".onRequestCancellation" />
+            <Button id="withdrawButton"
+                text="{i18n>withdrawRequest}"
+                icon="sap-icon://undo"
+                visible="{= ${absences>status_code} === 'PENDING' || ${absences>status_code} === 'INCOMPLETE' || ${absences>status_code} === 'DRAFT' }"
+                press=".onWithdrawRequest" />
+        </VBox>
+
+        <endButton>
+            <Button id="detailCloseButton" text="{i18n>myAbsences.close}" press=".onCloseDetail" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>
